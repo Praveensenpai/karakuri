@@ -15,8 +15,11 @@ Never edit any code files or execute destructive modifications without first exp
   Never assume code works without active verification. Unit tests (`test.ts`, `test.py`, `test.rs`, `pytest`, `cargo test`) alone are NOT enough—they test isolated logic in vitro and do not prove live runtime behavior. Before declaring any coding task, bug fix, or refactor complete, the agent MUST actively execute the 3-phase verification cycle (`skills/build-tooling/systematic-code-verification/`): static validation/compilation, test suite execution, and live runtime smoke testing of the real binary/script/CLI. The agent MUST display the verbatim terminal commands and actual output/exit codes proving what was verified. Never say "it should work", never make unproven assertions, and never ask the user to test what the agent can execute itself.
 - **Autonomous Release & CI/CD Self-Healing (Zero Permission-Seeking)**:
   Once a release is initiated or approved, the agent is 100% responsible for delivering a verified green pipeline. If GitHub Actions, compilation, or release workflows fail due to an error introduced during release/build, the agent MUST autonomously diagnose (`gh run view --log-failed`), fix the error, re-test, re-tag/re-push, and monitor until green.
-- **Stack-Aware Skill Bootstrap (Project Entry)**:
-  On first entering a project, run `karakuri ensure .` to install the generic guardrails plus only the language skills matching the detected stack (Rust, Python, Mobile, Shell). It is idempotent and safe to re-run at any time; never hand-copy skills between projects.
+- **Latest Rules & Skills First (Mandatory Project Entry)**:
+  Before planning or editing code in any project, always update rules and skills to the latest versions first:
+  1. Run `karakuri update` to update the `karakuri` binary and embedded rules/skills.
+  2. Run `karakuri ensure .` to install or refresh the generic guardrails and stack-matching skills (Rust, Python, Mobile, Shell) in the project; never hand-copy skills between projects.
+  3. Run `karakuri install -g -r -y` (and `karakuri install -p -r -y` if the project has local `AGENTS.md`/`GEMINI.md` rules) so stale rule files are replaced with the latest standards.
 
 ---
 
