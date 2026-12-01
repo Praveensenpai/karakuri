@@ -53,7 +53,7 @@ These skills and rules apply unconditionally to every interaction, task, and rep
 Before writing, modifying, or refactoring code in any specific language or framework, the agent MUST explicitly consult and strictly adhere to that domain's skill:
 - **Rust Projects** (`skills/build-tooling/rust-clean-code/`):
   - **Hard Limits**: <400 lines/file (300 soft), <60 lines/fn (40 soft), max 4 parameters, max 3 nesting depth.
-  - **Zero Tolerance**: No `#[allow(dead_code)]`, no `unwrap()`/`expect()` in prod, no old `mod.rs` (use modern `foldername.rs`), 0 compiler/clippy warnings.
+  - **Zero Tolerance**: Zero warning suppressions (no `#[allow(...)]`, `#![allow(...)]`, `#[expect(...)]`, or `#![expect(...)]`), no `unwrap()`/`expect()` in prod, no old `mod.rs` (use modern `foldername.rs`), 0 compiler/clippy warnings.
   - **Role-Based Architecture**: `domain/`, `infra/`, `api/`.
   - **DRY & Idiomatic**: Centralize shared logic, use traits and guard clauses.
 - **Python Projects** (`skills/build-tooling/python-clean-code/`):

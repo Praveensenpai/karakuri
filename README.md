@@ -62,7 +62,7 @@
 
 | Feature | Description |
 | :--- | :--- |
-| **🔍 Strict Codebase Auditor** | Recursively audits codebases against hard limits: `<400` LOC/file, `<60` LOC/function, max nesting depth `<=3`, and flags forbidden suppressions (`#[allow(dead_code)]`). |
+| **🔍 Strict Codebase Auditor** | Recursively audits codebases against hard limits: `<400` LOC/file, `<60` LOC/function, max nesting depth `<=3`, and flags forbidden suppressions (`#[allow(...)]`, `#[expect(...)]`). |
 | **📑 Living Semantic Digest** | AST-parses codebases (via `syn`) to extract module roles, public structs, enums, and exact function signatures into a high-density, AI-first `CODEBASE.md`. |
 | **🧩 Stack-Aware Skill Selection** | Detects the project stack (Rust, Python, Mobile, Shell) and installs only the generic guardrails plus the matching language skills, so agents never carry skills a project does not need. |
 | **🔄 Cross-Agent Skill Sync** | Automatically detects and synchronizes custom agent skills across multiple local runtimes (`~/.gemini`, `~/.agents`, `~/.claude`, `~/.codex`). |
@@ -203,7 +203,7 @@ Karakuri embeds 21 modular, battle-tested skills for AI coding agents:
 | Skill | Category | Description | Path |
 | :--- | :--- | :--- | :--- |
 | **`karakuri`** | `build-tooling` | Instructs AI agents to audit repositories (<400 LOC/file, <60 LOC/fn, 0 clippy warnings), auto-generate/sync living CODEBASE.md semantic indexes, and synchronize skills across agent runtimes. | [`skills/build-tooling/karakuri/SKILL.md`](skills/build-tooling/karakuri/SKILL.md) |
-| **`rust-clean-code`** | `build-tooling` | Enforces strict architecture, readability, and scalability for Rust: zero warning suppressions (`#[allow(...)]`), zero dead code, strict limits, role-based hierarchy, and resilient error handling. | [`skills/build-tooling/rust-clean-code/SKILL.md`](skills/build-tooling/rust-clean-code/SKILL.md) |
+| **`rust-clean-code`** | `build-tooling` | Enforces strict architecture, readability, and scalability for Rust: zero warning suppressions (no `#[allow(...)]`/`#[expect(...)]`), zero dead code, strict limits, role-based hierarchy, and resilient error handling. | [`skills/build-tooling/rust-clean-code/SKILL.md`](skills/build-tooling/rust-clean-code/SKILL.md) |
 | **`python-clean-code`** | `build-tooling` | Enforces modern type hints and quality tooling for Python: exclusive use of `uv`, 100% type annotations, automated `ruff` linting and formatting, zero dead code, and role-based hierarchy. | [`skills/build-tooling/python-clean-code/SKILL.md`](skills/build-tooling/python-clean-code/SKILL.md) |
 | **`rust-style-python`** | `build-tooling` | Rust/Go-style explicit error handling for Python: typed `Result[T, E]` values instead of surprise exceptions, boundary-only catches, exhaustive matching, error context, and `main` exit-code mapping. | [`skills/build-tooling/rust-style-python/SKILL.md`](skills/build-tooling/rust-style-python/SKILL.md) |
 | **`git-release-craft`** | `build-tooling` | Automates the complete Git release lifecycle: conventional commits, semantic version bumps, aesthetic release descriptions, tags, and mandatory CI/CD verification. | [`skills/build-tooling/git-release-craft/SKILL.md`](skills/build-tooling/git-release-craft/SKILL.md) |

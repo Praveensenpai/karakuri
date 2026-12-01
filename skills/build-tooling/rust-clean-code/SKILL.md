@@ -2,7 +2,7 @@
 name: rust-clean-code
 description: >-
   Enforces strict architecture, readability, and scalability standards for Rust codebases.
-  Mandates explicit approval before editing code, zero warning suppressions (no #[allow(...)]),
+  Mandates explicit approval before editing code, zero warning suppressions (no #[allow(...)]/#![allow(...)]/#[expect(...)]/#![expect(...)]),
   no old mod.rs (use foldername.rs), <400 lines/file, <60 lines/fn, max 3 nesting depth,
   role-based architecture (domain/, infra/, api/), DRY, and zero production unwrap()/expect().
 ---
@@ -30,8 +30,9 @@ Enforces strict production standards for Rust projects. Code must be idiomatic, 
 ## 2. Zero Tolerance Rules (Non-Negotiable)
 
 1. **No Warning Suppressions**:
-   - **Never** add `#[allow(dead_code)]`, `#[allow(unused)]`, or `#[allow(clippy::...)]`.
-   - If code triggers a warning, fix the underlying cause immediately.
+   - **Never** use `#[allow(...)]`, `#![allow(...)]`, `#[expect(...)]`, or `#![expect(...)]` anywhere in Rust code (crate-level, module-level, item-level, or tests).
+   - That includes `dead_code`, `unused`, `warnings`, `clippy::...`, or any other lint suppression attribute.
+   - If code triggers a compiler or Clippy warning, fix the underlying cause immediately.
 2. **No Old `mod.rs` (Modern Module Style)**:
    - **Never use `mod.rs`**. Use Rust 2018+ edition file naming: `foldername.rs` placed alongside the `foldername/` directory.
    - Example: `src/domain.rs` alongside `src/domain/user.rs`, NOT `src/domain/mod.rs`.

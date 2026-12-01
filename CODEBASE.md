@@ -233,7 +233,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn install (scope : InstallationScope , target : InstallTarget , skills : & [& SkillAsset] ,) -> Result < Vec < InstalledRecord > >
   ```
 
-### `src/infra/rust_analyzer.rs` (Role: infra, Lines: 302)
+### `src/infra/rust_analyzer.rs` (Role: infra, Lines: 333)
 - **Responsibility**: Core infra logic in src/infra/rust_analyzer.rs
 - **Imports**: use std :: path :: Path , use syn :: spanned :: Spanned , use syn :: { Expr , Item , ItemFn , ItemImpl , Stmt } , use crate :: domain :: audit :: { Violation , ViolationKind } , use crate :: domain :: digest :: ModuleDigest , use crate :: domain :: ModuleRole 
 - **Types & Enums**:
@@ -296,7 +296,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn sync_secondaries (primary : & Path)
   ```
 
-### `src/infra/updater.rs` (Role: infra, Lines: 95)
+### `src/infra/updater.rs` (Role: infra, Lines: 99)
 - **Responsibility**: Core infra logic in src/infra/updater.rs
 - **Imports**: use crate :: domain :: { UpdateOptions , UpdateOutcome } , use crate :: error :: { KarakuriError , Result } , use replace :: replace_binary 
 - **Types & Enums**:
@@ -305,6 +305,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   ```
 - **Public Functions & Signatures**:
   ```rust
+  fn latest_tag () -> Result < String >
   fn run (opts : & UpdateOptions) -> Result < UpdateOutcome >
   ```
 
@@ -312,7 +313,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Responsibility**: Core infra logic in src/infra.rs
 - **Imports**: pub use auditor :: run_audit , pub use digest_builder :: DigestBuilder , pub use ensure :: { ensure , EnsureReport } , pub use installer :: install , pub use selector :: select_skills , pub use sync_engine :: SyncEngine , pub use updater :: Updater 
 
-### `src/main.rs` (Role: general, Lines: 161)
+### `src/main.rs` (Role: general, Lines: 229)
 - **Responsibility**: Core general logic in src/main.rs
 - **Imports**: use clap :: Parser , use colored :: Colorize , use std :: path :: Path , use std :: process :: exit , use cli :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , InstallArgs , SyncArgs , UpdateArgs } , use domain :: InstallationScope , use error :: Result 
 

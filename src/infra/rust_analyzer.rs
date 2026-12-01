@@ -23,6 +23,7 @@ impl RustAnalyzer {
             Err(_) => return violations, // Skip unparseable files without crashing
         };
 
+        collect_attr_violations(&parsed.attrs, path, &mut violations);
         check_forbidden_attributes(&parsed.items, path, &mut violations);
 
         for item in &parsed.items {
@@ -240,28 +241,56 @@ fn calculate_expr_depth(expr: &Expr, current_depth: usize) -> usize {
     }
 }
 
+fn item_attrs(item: &Item) -> &[syn::Attribute] {
+    match item {
+        Item::Fn(f) => &f.attrs,
+        Item::Struct(s) => &s.attrs,
+        Item::Enum(e) => &e.attrs,
+        Item::Impl(i) => &i.attrs,
+        Item::Mod(m) => &m.attrs,
+        Item::Trait(t) => &t.attrs,
+        Item::Use(u) => &u.attrs,
+        Item::Type(t) => &t.attrs,
+        Item::Const(c) => &c.attrs,
+        Item::Static(s) => &s.attrs,
+        Item::Macro(m) => &m.attrs,
+        _ => &[],
+    }
+}
+
+fn collect_attr_violations(attrs: &[syn::Attribute], path: &Path, violations: &mut Vec<Violation>) {
+    for attr in attrs {
+        if attr.path().is_ident("allow") || attr.path().is_ident("expect") {
+            let formatted = quote::quote!(#attr).to_string();
+            let line_no = attr.span().start().line;
+            violations.push(Violation {
+                path: path.to_path_buf(),
+                kind: ViolationKind::ForbiddenPattern {
+                    pattern: formatted,
+                    line_no,
+                },
+            });
+        }
+    }
+}
+
+fn check_impl_attributes(impl_block: &ItemImpl, path: &Path, violations: &mut Vec<Violation>) {
+    for impl_item in &impl_block.items {
+        if let syn::ImplItem::Fn(method) = impl_item {
+            collect_attr_violations(&method.attrs, path, violations);
+        }
+    }
+}
+
 fn check_forbidden_attributes(items: &[Item], path: &Path, violations: &mut Vec<Violation>) {
     for item in items {
-        let attrs = match item {
-            Item::Fn(f) => &f.attrs,
-            Item::Struct(s) => &s.attrs,
-            Item::Enum(e) => &e.attrs,
-            Item::Impl(i) => &i.attrs,
-            Item::Mod(m) => &m.attrs,
-            _ => continue,
-        };
+        collect_attr_violations(item_attrs(item), path, violations);
 
-        for attr in attrs {
-            let formatted = quote::quote!(#attr).to_string();
-            if formatted.contains("allow (dead_code)") || formatted.contains("allow (unused)") {
-                let line_no = attr.span().start().line;
-                violations.push(Violation {
-                    path: path.to_path_buf(),
-                    kind: ViolationKind::ForbiddenPattern {
-                        pattern: formatted,
-                        line_no,
-                    },
-                });
+        if let Item::Impl(impl_block) = item {
+            check_impl_attributes(impl_block, path, violations);
+        } else if let Item::Mod(module) = item {
+            if let Some((_, sub_items)) = &module.content {
+                check_forbidden_attributes(sub_items, path, violations);
             }
         }
     }
@@ -289,14 +318,16 @@ mod tests {
     #[test]
     fn test_audit_detects_forbidden_attribute() {
         let code = r#"
+            #![allow(warnings)]
             #[allow(dead_code)]
             fn unused_function() {}
+            #[expect(clippy::needless_return)]
+            fn another_fn() {}
         "#;
         let violations = RustAnalyzer::audit_source(&PathBuf::from("src/test.rs"), code, 60, 3);
-        assert!(!violations.is_empty());
-        assert!(matches!(
-            violations[0].kind,
-            ViolationKind::ForbiddenPattern { .. }
-        ));
+        assert_eq!(violations.len(), 3);
+        assert!(violations
+            .iter()
+            .all(|v| matches!(v.kind, ViolationKind::ForbiddenPattern { .. })));
     }
 }

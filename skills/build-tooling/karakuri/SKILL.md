@@ -49,7 +49,7 @@ karakuri audit . --no-clippy
 - **File Length**: Maximum 400 lines per file (flags `FileTooLong`).
 - **Function Length**: Maximum 60 lines per function or method (flags `FunctionTooLong`).
 - **Nesting Depth**: Maximum 3 nested blocks (flags `NestingTooDeep`).
-- **Forbidden Patterns**: Flags `#[allow(dead_code)]` and `#[allow(unused)]`.
+- **Forbidden Patterns**: Flags all warning-suppression attributes (`#[allow(...)]`, `#![allow(...)]`, `#[expect(...)]`, `#![expect(...)]`).
 - **Documentation**: Flags missing `CODEBASE.md` and missing `README.md`.
 - **Compiler / Linter**: Runs `cargo clippy --all-targets -- -D warnings` and captures errors.
 
