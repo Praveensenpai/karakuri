@@ -21,12 +21,21 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-linux-gnu
+          components: clippy, rustfmt
 
       - name: Cache cargo dependencies and target artifacts
         uses: Swatinem/rust-cache@v2
         with:
           key: x86_64-unknown-linux-gnu
           cache-all-crates: "true"
+
+      - name: Format & Clippy check
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Run test suite
+        run: cargo test --all-targets
 
       - name: Build release binary
         shell: bash

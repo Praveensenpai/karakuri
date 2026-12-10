@@ -44,7 +44,7 @@ These skills and rules apply unconditionally to every interaction, task, and rep
   - **Milestone & Error Alerts**: Use `tayori done` upon completing multi-step workflows, and `tayori alert` for critical failures.
 - **Releases & Versioning** (`skills/build-tooling/git-release-craft/`):
   - **Mandatory Binary Release Trigger**: For any project producing compiled binaries or compile-time embedded assets (e.g. Rust, Go, C/C++), modifying code, dependencies, or embedded assets automatically mandates the complete release lifecycle (version bump, tag, release notes, publish, CI verification). Never stop at `git push` or leave binary users with stale distributions.
-  - **Release Workflow**: Mandatory Linux x86_64 GitHub Actions release workflow (`.github/workflows/release.yml`) for all compiled binary projects (`x86_64-unknown-linux-gnu`).
+  - **Release Workflow & CI Checks**: Mandatory Linux x86_64 GitHub Actions release workflow (`.github/workflows/release.yml`) for all compiled binary projects (`x86_64-unknown-linux-gnu`). On Rust projects, verify `.github/workflows/` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --all-targets`; add them if missing.
   - **Release Notes**: Aesthetic highlight format with icons and direct install commands.
   - **Autonomous Workflow Verification**: Actively track GitHub Actions CI/Release runs until green before declaring release complete. Autonomously diagnose and fix any pipeline failures in a closed self-healing loop without asking permission.
 - **Documentation & README Craft** (`skills/build-tooling/aesthetic-readme-craft/`):
@@ -61,6 +61,7 @@ Before writing, modifying, or refactoring code in any specific language or frame
   - **Zero Tolerance**: Zero warning suppressions (no `#[allow(...)]`, `#![allow(...)]`, `#[expect(...)]`, or `#![expect(...)]`), no `unwrap()`/`expect()` in prod, no old `mod.rs` (use modern `foldername.rs`), 0 compiler/clippy warnings.
   - **Role-Based Architecture**: `domain/`, `infra/`, `api/`.
   - **DRY & Idiomatic**: Centralize shared logic, use traits and guard clauses.
+  - **Low-Local-CPU Offloading**: Check `.github/workflows/` on Rust repos and add `fmt`/`clippy`/`test` CI steps if missing. Prefer `rbuild` (`--check`, `--clippy`, `--test`, `-i`) or GitHub Actions CI over heavy local `cargo` builds/tests, and pull released binaries from GitHub Releases when updating the local system binary.
 - **Python Projects** (`skills/build-tooling/python-clean-code/`):
   - **Tooling**: Exclusively managed via `uv` (no raw `pip`).
   - **Typing & Formatting**: 100% type annotations, automated `ruff check --fix`, import sorting (`isort`), and `ruff format` on every change.

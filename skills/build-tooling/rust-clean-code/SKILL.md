@@ -111,15 +111,18 @@ src/
 
 ---
 
-## 6. Pre-Commit Verification Checklist
+## 6. Pre-Commit Verification & Low-Local-CPU Policy
+
+- **Ensure GitHub Actions CI Checks Exist**: On every Rust repository, inspect `.github/workflows/`. If `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, or `cargo test --all-targets` are missing from the workflow, add them (with `components: clippy, rustfmt` on `dtolnay/rust-toolchain@stable`) so verification runs in the cloud.
+- **Minimize Local CPU Usage**: Prefer `rbuild` (`rbuild --check`, `rbuild --clippy`, `rbuild --test`, `rbuild -i`) or GitHub Actions CI/Release workflows over running full local `cargo build --release` / `cargo test` builds. When updating an installed binary on the local machine, pull the compiled artifact from GitHub Releases rather than building `--release` locally.
 
 ```bash
-# 1. Format code to standard style
-cargo fmt
+# Preferred remote verification (zero local CPU overhead):
+rbuild --clippy
+rbuild --test
 
-# 2. Verify zero compiler or Clippy warnings
+# Local fallback (only when remote/CI is unavailable):
+cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-
-# 3. Ensure all unit and integration tests pass
 cargo test --all-targets
 ```
