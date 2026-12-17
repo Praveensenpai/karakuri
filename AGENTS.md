@@ -37,7 +37,7 @@ These skills and rules apply unconditionally to every interaction, task, and rep
   - **Iterative Auto-Update**: At the end of every turn/iteration involving file additions, deletions, renames, or signature modifications, `CODEBASE.md` must be updated before finishing the task.
 - **Writing & Prose** (`skills/writing/unslop/`):
   - **AI Tell Removal**: Strip all AI vocabulary (delve, crucial, fostering, pivotal, vibrant, tapestry, testament, underscore, etc.), sycophantic phrases, em-dash overuse, boldface overuse, and filler phrases from every response, comment, commit message, and doc.
-  - **Karakuri Emoji Exception**: Emojis are allowed in README headings and feature bullet lists (required by `aesthetic-readme-craft`). Remove emojis from code comments, commit messages, and inline prose only.
+  - **Zero Decorative Emojis**: Remove emojis from READMEs, code comments, commit messages, and inline prose. Use crisp SVG icons and Shields.io icon buttons in READMEs instead.
   - **Direct Communication**: No "I hope this helps!", "Of course!", "Great question!", or hedging chains. Respond directly.
 - **Mobile Notifications & Approvals** (`skills/ai-agents/tayori/`):
   - **Mandatory Interactive Approval**: When requesting human approval via Tayori, strictly run `tayori ask -i "<question>"`. Fire-and-forget `tayori ask` without `-i` is strictly prohibited because it exits immediately without waiting for human confirmation.
@@ -48,8 +48,8 @@ These skills and rules apply unconditionally to every interaction, task, and rep
   - **Release Notes**: Aesthetic highlight format with icons and direct install commands.
   - **Autonomous Workflow Verification**: Actively track GitHub Actions CI/Release runs until green before declaring release complete. Autonomously diagnose and fix any pipeline failures in a closed self-healing loop without asking permission.
 - **Documentation & README Craft** (`skills/build-tooling/aesthetic-readme-craft/`):
-  - **Visual Identity**: Thematic emoji + title, bold value proposition, cohesive Shields.io badges (flat-square/for-the-badge).
-  - **Show, Don't Just Tell**: Mandatory visual diagram (ASCII box flow or Mermaid chart), `🪄 One-Liner Magic` installer, and emoji-categorized feature matrix.
+  - **Icons & Buttons**: Crisp SVG icons + title, 1–2 sentence plain summary, and clickable Shields.io icon/image buttons instead of plain links or Unicode emojis.
+  - **Minimal & Non-Dev-Friendly**: Clean, user-facing copy, clickable Download/Install buttons, 1-liner installer, and short plain-language feature list (no ASCII/Mermaid architecture diagrams or internal jargon).
 - **Repository Management** (`skills/build-tooling/git-repo-craft/`):
   - **Descriptions**: Minimal yet meaningful (<90 chars), zero filler words, no redundant repo name prefix.
   - **Topics & Verification**: Mandatory 4–8 curated kebab-case topics across domain, language, purpose, and ecosystem, verified via `gh repo view`.

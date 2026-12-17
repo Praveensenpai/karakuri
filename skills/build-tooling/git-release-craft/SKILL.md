@@ -113,28 +113,26 @@ Before tagging or creating a release:
 
 ---
 
-## 4. Aesthetic Release Note Template (Mandatory)
+## 4. Minimal Release Note Template (Mandatory)
 
-Every release must have a rich, beautifully structured description matching this format:
+Every release must have a clean, minimal, user-friendly description (1 short line per item, no internal jargon or ASCII diagrams):
 
-```markdown
+````markdown
 # 🌸 <Project Name> vX.Y.Z ✨
 
-<One-sentence punchy summary highlighting the theme or milestone of this release>
+<One short sentence summarizing what this release brings.>
 
-### 🌟 Key Highlights (or 🌸 What's New in vX.Y.Z)
+### 🌟 What's New
 
-- **• <Icon> <Feature / Fix Name>**: <Clear, concrete explanation of what changed and its user impact>.
-- **• <Icon> <Feature / Fix Name>**: <Clear, concrete explanation of what changed and its user impact>.
-- **• <Icon> <Feature / Fix Name>**: <Clear, concrete explanation of what changed and its user impact>.
-- **• ✒️ Strict Codebase Quality**: <Mention code quality achievements: 100% tests passing, zero warnings, clean architecture>.
+- **<Icon> <Short Title>**: <One short, plain-language sentence on what changed for the user.>
+- **<Icon> <Short Title>**: <One short, plain-language sentence on what changed for the user.>
 
-### 🚀 Direct Download & Run
+### 🚀 Install / Update
 
 ```bash
 <One-line curl installer, cargo install, or package manager command>
 ```
-```
+````
 
 ### Example Icons to Use:
 - `✨` / `🌟` : Major new features
