@@ -89,7 +89,20 @@ If external icon URLs are undesirable, use clean **icon-free headings** paired w
 | **Pink** | `f38ba8` | Issues / Community button |
 | **Linux Yellow** | `FCC624` | Linux download button |
 
-### 3.4 What to Skip (Hard Rules)
+### 3.4 Showcase & Screenshots (For Visual Apps)
+When an app has a visual UI (mobile, desktop, web, TUI, or bot flows), include a clean **Showcase** section with enough real screenshots to cover all key pages and usage flows—not excessive, just enough so a user can see every main screen at a glance.
+
+Arrange screenshots in a compact Markdown grid (2–3 columns for mobile/portrait, 1–2 for desktop/web):
+
+```markdown
+## Showcase
+
+| Home | Search | Settings |
+| :---: | :---: | :---: |
+| <img src="assets/home.png" width="220" alt="Home screen" /> | <img src="assets/search.png" width="220" alt="Search screen" /> | <img src="assets/settings.png" width="220" alt="Settings screen" /> |
+```
+
+### 3.5 What to Skip (Hard Rules)
 - **Zero Unicode emojis**: No emojis in headings, feature bullets, callouts, or footers.
 - **No plain text action links**: Never write `"Download link here"` or `"Click here to install"`; use a clickable icon button.
 - **No ASCII/Mermaid architecture diagrams**: Never draw flowcharts or pipelines showing internal calls, cache hits/misses, chunk sizes, or database tables.
@@ -170,4 +183,5 @@ Before finalizing any `README.md`:
 - [ ] **Icons & Image Buttons**: Are primary actions (Download, Releases, Usage, Support) rendered as clickable image/icon buttons rather than plain text links?
 - [ ] **Scannable in 10 Seconds**: Is every section minimal with less info per item?
 - [ ] **Non-Dev-Friendly**: Plain language throughout, with build-from-source collapsed in `<details>`?
+- [ ] **Visual Showcase (If UI App)**: Does it include enough clean screenshots to cover all main pages and usage flows?
 - [ ] **No Diagrams / Internals**: Free of ASCII/Mermaid flowcharts, function names, chunk sizes, and DB schemas?
