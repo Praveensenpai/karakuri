@@ -20,6 +20,10 @@ Never edit any code files or execute destructive modifications without first exp
   1. Run `karakuri update` to update the `karakuri` binary and embedded rules/skills.
   2. Run `karakuri ensure .` to install or refresh the generic guardrails and stack-matching skills (Rust, Python, Mobile, Shell) in the project; never hand-copy skills between projects.
   3. Run `karakuri install -g -r -y` (and `karakuri install -p -r -y` if the project has local `AGENTS.md`/`GEMINI.md` rules) so stale rule files are replaced with the latest standards.
+- **Mandatory Doc & Index Sync (Before Completion, Commit, or Release)**:
+  Never finish a task, commit, or tag a release with stale documentation. Whenever code, commands, flags, features, config, or workflows change:
+  1. Run `karakuri digest .` (or update `CODEBASE.md` manually for non-Rust stacks) so modules, types, and signatures match.
+  2. Update `README.md` (features, usage, install, screenshots/showcase) and any other affected `.md` files (`SKILL.md`, `DESIGN.md`, changelog/docs).
 
 ---
 
@@ -34,7 +38,7 @@ These skills and rules apply unconditionally to every interaction, task, and rep
   - **Evidence-Based Proof**: Present literal terminal command output and exit codes showing what was verified before declaring task completion.
 - **AI Codebase Index** (`skills/build-tooling/codebase-digest/`):
   - **Living Semantic Index**: Mandatory AI-first `CODEBASE.md` maintained in the root of the project with zero fluff, dense symbol skeletons, and module dependencies.
-  - **Iterative Auto-Update**: At the end of every turn/iteration involving file additions, deletions, renames, or signature modifications, `CODEBASE.md` must be updated before finishing the task.
+  - **Iterative Auto-Update**: Run `karakuri digest .` (or update `CODEBASE.md`) alongside `README.md` and affected `.md` docs at the end of every iteration where code, CLI commands, flags, or files change.
 - **Writing & Prose** (`skills/writing/unslop/`):
   - **AI Tell Removal**: Strip all AI vocabulary (delve, crucial, fostering, pivotal, vibrant, tapestry, testament, underscore, etc.), sycophantic phrases, em-dash overuse, boldface overuse, and filler phrases from every response, comment, commit message, and doc.
   - **Zero Decorative Emojis**: Remove emojis from READMEs, code comments, commit messages, and inline prose. Use crisp SVG icons and Shields.io icon buttons in READMEs instead.
