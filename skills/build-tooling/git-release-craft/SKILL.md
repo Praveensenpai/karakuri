@@ -103,8 +103,13 @@ Before tagging or creating a release:
    - **Rust (Preferred — Zero/Low Local CPU)**: Ensure `.github/workflows/` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --all-targets`. Use `rbuild --clippy` / `rbuild --test` (or GitHub Actions CI) instead of heavy local `cargo test` / `cargo build --release` runs. Only run lightweight local `cargo fmt --check` or targeted checks when remote runners are unavailable.
    - **System Binary Updates**: When updating the binary on the local machine after a release, download the pre-built binary from GitHub Releases (e.g. `gh release download` or `install.sh`) instead of compiling `--release` locally.
    - **Python**: `uv run pytest && uv run ruff check && uv run ruff format --check && uv run mypy .`
-2. **Bump Semantic Version**:
-   - Update `Cargo.toml`, `pyproject.toml`, or `package.json` to target version `vX.Y.Z`.
+2. **Bump Semantic Version (`vX.Y.Z`, max 2-digit patch)**:
+   - Choose the bump based on change scope:
+     - **Patch (`Z + 1`)**: Bug fixes, small tweaks, or docs (`v0.0.10` -> `v0.0.11`).
+     - **Minor (`Y + 1, Z = 0`)**: New features or meaningful additions (`v0.0.10` -> `v0.1.0`).
+     - **Major (`X + 1, Y = 0, Z = 0`)**: Breaking changes or major milestones (`v0.9.5` -> `v1.0.0`).
+   - **2-Digit Patch Cap (`Z <= 99`)**: Never create 3-digit patch versions (no `v0.1.102` or `v0.0.100`). When `Z` reaches `99`, roll over to the next minor version (`v0.1.99` -> `v0.2.0`).
+   - Update `Cargo.toml`, `pyproject.toml`, or `package.json` to the target version.
 3. **Commit Manifest Changes**:
    ```bash
    git add Cargo.toml Cargo.lock  # or pyproject.toml / uv.lock
