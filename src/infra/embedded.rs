@@ -49,6 +49,11 @@ pub const EMBEDDED_SKILLS: &[SkillAsset] = &[
         content: include_str!("../../skills/writing/unslop/SKILL.md"),
     },
     SkillAsset {
+        name: "opendesignmd",
+        stacks: GENERIC,
+        content: include_str!("../../skills/web-dev/opendesignmd/SKILL.md"),
+    },
+    SkillAsset {
         name: "rust-clean-code",
         stacks: &[Stack::Rust],
         content: include_str!("../../skills/build-tooling/rust-clean-code/SKILL.md"),

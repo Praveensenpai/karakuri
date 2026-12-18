@@ -70,5 +70,6 @@ mod tests {
         assert!(names.contains(&"systematic-code-verification"));
         assert!(names.contains(&"unslop"));
         assert!(names.contains(&"codebase-digest"));
+        assert!(names.contains(&"opendesignmd"));
     }
 }

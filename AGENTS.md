@@ -85,6 +85,9 @@ Before writing, modifying, or refactoring code in any specific language or frame
   - Declarative bot fleets, commands, bios, and BotFather sync via `kuroko`.
 - **CLI Tool Development** (`skills/build-tooling/cli-builder/`):
   - Non-interactive commands, stable `--help` and `--json` contracts, idempotent operations, `--dry-run` previews, POSIX exit codes.
+- **App & Web UI Design System** (`skills/web-dev/opendesignmd/`):
+  - **Ask & Pin Before Building UI**: Before creating or editing any app or web UI, check for `./DESIGN.md` or `./.agents/skills/app-design/SKILL.md`. If missing, fetch `https://opendesignmd.com/api/designs.json`, recommend matching styles and ask the user to choose, then pin `https://opendesignmd.com/designs/<slug>/DESIGN.md` to `./DESIGN.md` and `./.agents/skills/app-design/SKILL.md`.
+  - **Zero Hallucination**: Follow only the pinned tokens (colors, fonts, spacing, radii, components) across all screens and future changes.
 - **Frontend & Web UI Design** (`skills/web-dev/frontend-design/` & `skills/web-dev/web-design-guidelines/`):
   - Opinionated visual identity, bespoke color/typography tokens, zero generic AI-slop templates, WCAG 2.2 accessibility, responsive layouts.
 - **Terminal User Interface (TUI) Design** (`skills/tui-dev/tui-design/`):
