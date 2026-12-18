@@ -132,10 +132,17 @@ Every release must have a clean, minimal, user-friendly description (1 short lin
 - **<Short Title>**: <One short, plain-language sentence on what changed for the user.>
 - **<Short Title>**: <One short, plain-language sentence on what changed for the user.>
 
-### Install / Update
+### Install
 
 ```bash
-<One-line curl installer, cargo install, or package manager command>
+# Fresh install (always include the real installer, never only an update command)
+curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | bash
+```
+
+If the tool also has a built-in self-updater, list it clearly after or under `# Update existing install`:
+
+```bash
+<tool> update
 ```
 ````
 
