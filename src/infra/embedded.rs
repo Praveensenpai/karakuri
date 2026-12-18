@@ -99,6 +99,11 @@ pub const EMBEDDED_SKILLS: &[SkillAsset] = &[
         content: include_str!("../../skills/ai-agents/kuroko/SKILL.md"),
     },
     SkillAsset {
+        name: "telegram-bot",
+        stacks: &[Stack::Optional],
+        content: include_str!("../../skills/ai-agents/telegram-bot/SKILL.md"),
+    },
+    SkillAsset {
         name: "cli-builder",
         stacks: &[Stack::Optional],
         content: include_str!("../../skills/build-tooling/cli-builder/SKILL.md"),

@@ -8,7 +8,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/Praveensenpai/karakuri?style=for-the-badge&logo=github&color=89b4fa)](https://github.com/Praveensenpai/karakuri/releases/latest)
 [![Quick Start](https://img.shields.io/badge/Quick_Start-Install-a6e3a1?style=for-the-badge&logo=terminal&logoColor=1e1e2e)](#-quick-start)
-[![Skills](https://img.shields.io/badge/Skills-22_Included-cba6f7?style=for-the-badge&logo=sparkles&logoColor=1e1e2e)](#-skill-catalog)
+[![Skills](https://img.shields.io/badge/Skills-23_Included-cba6f7?style=for-the-badge&logo=sparkles&logoColor=1e1e2e)](#-skill-catalog)
 [![License](https://img.shields.io/badge/License-MIT_%2F_Apache--2.0-DEA584?style=for-the-badge)](LICENSE)
 
 </div>
@@ -75,7 +75,7 @@ karakuri update
 
 ## <img src="https://api.iconify.design/lucide/book-open.svg?color=%23cba6f7" width="18" height="18" align="absmiddle" /> Skill Catalog
 
-Karakuri ships **22** embedded skills across generic, language, mobile, shell, and UI workflows:
+Karakuri ships **23** embedded skills across generic, language, mobile, shell, and UI workflows:
 
 | Skill | Scope | Purpose |
 | :--- | :--- | :--- |
@@ -96,6 +96,7 @@ Karakuri ships **22** embedded skills across generic, language, mobile, shell, a
 | [`bash-clean-code`](skills/system-ops/bash-clean-code/SKILL.md) | `shell` | Enforces `set -euo pipefail`, ShellCheck clean, and cleanup traps. |
 | [`tayori`](skills/ai-agents/tayori/SKILL.md) | `optional` | Telegram interactive approval prompts and task alerts. |
 | [`kuroko`](skills/ai-agents/kuroko/SKILL.md) | `optional` | Declarative Telegram bot fleet and command management. |
+| [`telegram-bot`](skills/ai-agents/telegram-bot/SKILL.md) | `optional` | Systems-first (Rust/Go) Telegram bots with MTProto large-file support. |
 | [`xerj`](skills/ai-agents/xerj/SKILL.md) | `optional` | Local AST code search and persistent agent memory via MCP. |
 | [`cli-builder`](skills/build-tooling/cli-builder/SKILL.md) | `optional` | Non-interactive CLI design with `--json` and `--dry-run` contracts. |
 | [`frontend-design`](skills/web-dev/frontend-design/SKILL.md) | `optional` | Visual direction and layout craft within pinned design tokens. |

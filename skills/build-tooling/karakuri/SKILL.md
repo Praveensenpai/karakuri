@@ -131,7 +131,7 @@ karakuri ensure /path/to/project
 | **Python** | `python-clean-code`, `rust-style-python` |
 | **Mobile** | `compose-clean-code`, `android-app-testing` |
 | **Shell** | `bash-clean-code` |
-| **Optional** (never auto-selected) | `tayori`, `kuroko`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`, `xerj` |
+| **Optional** (never auto-selected) | `tayori`, `kuroko`, `telegram-bot`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`, `xerj` |
 
 Generic guardrails are always included. Python projects receive both `python-clean-code` and `rust-style-python`.
 
