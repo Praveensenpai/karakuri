@@ -30,6 +30,7 @@ Choose compiled systems languages first for minimal RAM and zero runtime overhea
 ## 2. Bot Identity, Description & Commands (`kuroko`)
 
 Always configure a complete bot profile and command menu via `kuroko` (never manually edit `bots.toml` or ask users to click through `@BotFather`):
+- **Login Gate First**: Before running MTProto `kuroko` actions (`kuroko new`, `kuroko apply` without `--http-only`, `kuroko send`, `kuroko read`), check that `${KUROKO_CONFIG_DIR:-$HOME/.config/kuroko}/kuroko.session` exists. If logged out or `kuroko` reports `not authorized` / `Run \`kuroko login\` first`, **stop and tell the user to run `kuroko login` first**.
 - Provision new bots: `kuroko new`
 - Set display name, full description (`--desc`), and short about bio (`--short-desc`):
   ```bash
