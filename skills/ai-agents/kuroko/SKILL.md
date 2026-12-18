@@ -64,6 +64,7 @@ kuroko import --token "123456:ABC-DEF..." --id <bot_id>
 ```bash
 # 1. Preview changes (diff local desired state vs live Telegram state)
 kuroko diff
+kuroko apply --dry-run
 
 # 2. Apply changes immediately via Telegram Bot API (commands, descriptions, names)
 kuroko apply --http-only
@@ -84,7 +85,11 @@ kuroko list
 1. **Login Gate (Mandatory Before MTProto)**: Before running MTProto commands (`kuroko new`, `kuroko apply` without `--http-only`, `kuroko send`, `kuroko read`), check whether `${KUROKO_CONFIG_DIR:-$HOME/.config/kuroko}/kuroko.session` exists. If the session is missing, or any `kuroko` command reports `not authorized` / `Run \`kuroko login\` first`, **stop immediately and tell the user to run `kuroko login` first**—never hang on interactive phone, OTP, or 2FA prompts.
 2. **Zero Manual Editing**: Never modify `bots.toml` using text replacement or manual file editing. Use `kuroko cmd add`, `kuroko cmd rm`, `kuroko bot set`, or `kuroko import`.
 3. **Safe Secrets (Zero Token Leaks)**: Always store bot tokens as environment references (e.g. `env:RYOIKI_BOT_TOKEN`, `env:TAYORI_BOT_TOKEN`) rather than hardcoding plaintext secrets in committed files.
-4. **Verify Diffs Before Applying**: Always run `kuroko diff` to inspect planned changes before executing `kuroko apply`.
+4. **Reconcile `kuroko diff` Drift Before Applying**: Always run `kuroko diff` (and `kuroko apply --dry-run` to preview) before mutating Telegram state. If `kuroko diff` shows unexpected differences between `bots.toml` and live Telegram:
+   - **Never blindly overwrite live state.** Show the diff and ask the user whether to:
+     - **Push local -> Telegram** (`kuroko apply --http-only` or `kuroko apply`), or
+     - **Pull live -> local `bots.toml`** (`kuroko import --auto` / `kuroko import --token ... --id <bot_id>`, or update via `kuroko bot set` / `kuroko cmd add`).
+   - Re-run `kuroko diff` afterward to verify zero remaining drift.
 5. **Use `--http-only` for Headless Sync**: When updating commands, descriptions, or names without interactive user terminal presence, always pass `--http-only` to avoid blocking on MTProto 2FA login prompts.
 6. **Keep Commands Synchronized With Code**: Whenever adding a new bot command handler in application source code (e.g. `router.rs`), immediately register the command in Kuroko:
    ```bash
