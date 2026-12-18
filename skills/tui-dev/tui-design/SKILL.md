@@ -170,8 +170,7 @@ helper — don't add a second one).
 | Python | `pip install textual` (or `uv add textual`); dev: `pip install textual-dev` | `ruff`, `pytest`, `textual run --dev` |
 | TypeScript | `npm install react ink` (or `bun add react ink`; Node ≥ 18) | `tsc --noEmit`, `biome`/`eslint`, test runner |
 
-Per-framework details (full dependency lists, optional components, project
-setup) are in `frameworks/*.md`.
+Apply these baseline rules for every framework:
 
 ### Nix environments
 
@@ -200,16 +199,12 @@ not pin ancient toolchains unless the project requires them.
 
 Required: TTY, UTF-8, a minimum grid (define it, e.g. 80x24). Everything
 else (truecolor, mouse, hyperlinks) is an enhancement with a fallback.
-See `references/terminal-compatibility.md`.
 
 ---
 
 ## Framework Selection
 
-Never rank frameworks as universally better — select on requirements. Full
-trade-off matrix (rendering model, ecosystem, performance, async, Unicode,
-testing, maturity, terminal compatibility) and decision rules are in
-`references/framework-selection.md`. Compact form:
+Never rank frameworks as universally better. Select on requirements:
 
 | Framework | Language | Rendering | Choose when | Watch out for |
 |---|---|---|---|---|
@@ -219,7 +214,7 @@ testing, maturity, terminal compatibility) and decision rules are in
 | Ink | TypeScript | React + flexbox | JS dev tools, onboarding flows | No built-in alt screen/mouse |
 
 None of the four implements BiDi/RTL layout — Arabic support depends on
-the terminal emulator (`references/rtl-and-bidi.md`).
+the terminal emulator.
 
 ---
 
@@ -234,8 +229,7 @@ the terminal emulator (`references/rtl-and-bidi.md`).
   keyboard, synchronized output: support when present, fall back when not.
 - Design for the universal baseline (16 colors, basic keys, 80x24); treat
   the rest as enhancement.
-- Full capability matrix across Kitty/Ghostty/WezTerm/Alacritty/iTerm2/
-  Windows Terminal/tmux/zellij: `references/terminal-compatibility.md`.
+- Verify feature support and fallbacks across target terminals (Kitty, Ghostty, WezTerm, Alacritty, iTerm2, Windows Terminal, tmux, zellij).
 
 ---
 
@@ -258,7 +252,6 @@ byte length == character count == terminal display width
 - Width helpers: Rust `unicode-width`, Go `uniseg`/`go-runewidth`, Python
   `wcwidth`, TS `string-width` — prefer the one the framework already
   depends on.
-- Cases, rules, and required tests: `references/unicode-and-text.md`.
 
 ---
 
@@ -277,7 +270,6 @@ byte length == character count == terminal display width
 - If the terminal can't render RTL, document the limitation — never
   pretend support. Full app-level BiDi (unicode-bidi + rustybuzz /
   python-bidi + arabic-reshaper) is a last resort.
-- Full rules and tests: `references/rtl-and-bidi.md`.
 
 ---
 
@@ -292,7 +284,6 @@ byte length == character count == terminal display width
   empty states), nested panels (flex constraints), and scrolling.
 - Debounce resize recomputation (~50ms) — resize fires many times per
   second during drags.
-- Breakpoint guidance and composition patterns: `references/design-principles.md` §6-7.
 
 ---
 
@@ -307,7 +298,6 @@ byte length == character count == terminal display width
   only if IXON is disabled). Handle the lone-`Esc` timeout.
 - Enable bracketed paste for inputs; pasted content is data, never key
   events.
-- Conventions and focus rules: `references/interaction-guide.md`.
 
 ---
 
@@ -324,7 +314,6 @@ Testing is a first-class requirement:
 - **Unicode** — Arabic, RTL/LTR mixing, emoji, CJK, combining, flags.
 - All of the above run headless — no TTY needed in CI.
 - Never claim the TUI is complete without running these tests.
-- Harnesses and examples: `references/testing-tuis.md`.
 
 ---
 
@@ -338,8 +327,7 @@ Testing is a first-class requirement:
   supported.
 - Measure before optimizing — tiny TUIs don't need optimization. When it
   matters, profile and use the numbers.
-- Backpressure, render stability, and redraw storms:
-  `references/stability-and-robustness.md` §7.
+- Bound queues and debounce/coalesce updates to prevent redraw storms under backpressure.
 
 ---
 
@@ -352,7 +340,6 @@ Testing is a first-class requirement:
 - Errors are states, not crashes: designed error views with a next action.
 - Fail closed before entering fullscreen when required resources are
   missing.
-- Full rules: `references/stability-and-robustness.md` §3-4.
 
 ---
 
@@ -390,7 +377,7 @@ Development · Testing
 
 Commands must be copy-pasteable and current (modern package commands, no
 legacy installs). State the terminal contract explicitly: required vs
-enhanced vs unsupported features (`references/terminal-compatibility.md` §6).
+enhanced vs unsupported features.
 
 ---
 
@@ -468,8 +455,7 @@ already provides the functionality.
 
 ### Workflow 6: Framework Selection
 
-Follow the decision rules in the Framework Selection section above, then
-load `references/framework-selection.md` for the full trade-off matrix.
+Follow the decision rules in the Framework Selection section above.
 Record: the chosen framework, the 2-3 requirements that decided it, the
 runner-up, and the limitations that will hit this project.
 
@@ -553,34 +539,6 @@ Before reporting a TUI task as done, verify:
 [ ] Error paths are handled
 [ ] Documentation is updated
 ```
-
----
-
-## Reference Documents
-
-Load and apply these references as needed for the task:
-
-- `references/design-principles.md` — Deep dive on TUI aesthetics and visual design
-- `references/architecture-patterns.md` — State, component, and app architecture patterns
-- `references/framework-selection.md` — Full framework trade-off matrix and decision rules
-- `references/terminal-compatibility.md` — Terminal capability matrix, feature fallbacks
-- `references/unicode-and-text.md` — Display width rules, Unicode cases and tests
-- `references/rtl-and-bidi.md` — Arabic/RTL logical-vs-visual rules, shaping, limitations
-- `references/testing-tuis.md` — Unit, snapshot, interaction, and Unicode test harnesses
-- `references/troubleshooting.md` — Symptom → layer attribution → fix procedures
-- `references/interaction-guide.md` — Keybinding conventions, focus management, navigation
-- `references/component-catalog.md` — Reusable component patterns with examples
-- `references/color-and-emphasis.md` — Color palette strategy and emphasis techniques
-- `references/states-and-feedback.md` — Empty, loading, error, and transient state patterns
-- `references/advanced-patterns.md` — Data grids, pagination, filtering, theming, history, confirm flows
-- `references/stability-and-robustness.md` — Resize gates, panic recovery, async safety, backpressure, reconnect
-- `references/review-checklist.md` — Checklist for TUI UX review
-- `frameworks/bubbletea-go.md` — Go + Bubble Tea architecture and patterns
-- `frameworks/textual-python.md` — Python + Textual architecture and patterns
-- `frameworks/ratatui-rust.md` — Rust + Ratatui architecture and patterns
-- `frameworks/ink-react.md` — TypeScript + Ink architecture and patterns
-- `patterns/` — Screen pattern templates for common TUI types
-- `projects/` — Complete runnable example apps: `dbview-go` (advanced data browser, Bubble Tea) and `log-monitor-rust` (resilient log streamer, Ratatui). Read their source as ground truth for how the references translate into working code; run their tests to see the stability contract verified.
 
 ---
 

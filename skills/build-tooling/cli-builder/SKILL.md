@@ -4,100 +4,59 @@ description: >-
   Build or refactor agent-facing CLI tools with non-interactive commands, stable
   --help and --json contracts, idempotent operations, and --dry-run previews.
   Use for CLI design, agent-friction refactors, output/exit-code debugging, or
-  automation safety. Do not use for GUI/TUI design, conversational tools, MCP
-  server design, or general API architecture; use api-design-and-evolution for
-  the latter.
+  automation safety. Do not use for GUI/TUI design, conversational tools, or MCP
+  server design.
 license: MIT
 compatibility: Requires bash, Python 3.8+, jq, and standard Unix CLI environment.
 metadata:
   tags: cli, agent-tooling, design-patterns, automation
-  sources: https://x.com/ericzakariasson/status/2036762680401223946, https://www.scalekit.com/blog/mcp-vs-cli-use,
-    https://github.com/ComposioHQ/awesome-agent-clis, https://ronnierocha.dev/blog/dont-build-mcps-build-cli-tools
 ---
 
 # CLI Builder
 
-Treat a CLI as a contract between the tool and the agent. The contract includes
-command names, `--help`, flags, output schemas, exit codes, stderr, and previews.
-Keep this file as the workflow; load the linked references only when their
-specialized guidance is needed.
+Treat a CLI as a strict contract between the tool and the caller (human or AI agent). The contract covers command names, `--help`, flags, `--json` output schemas, exit codes, stderr diagnostics, and `--dry-run` previews.
 
 ## When to Use
 
-- Build a new CLI that an agent will discover and call.
-- Refactor prompts, ambiguous commands, parser-hostile output, or false success codes.
-- Add or review `--json`, `--dry-run`, `--yes`, idempotency, or lazy authentication.
+- Build a new CLI that an agent or script will discover and call.
+- Refactor interactive prompts, ambiguous commands, parser-hostile output, or false `0` exit codes.
+- Add or audit `--json`, `--dry-run`, `--yes`, idempotency, or lazy authentication.
 
-## One Workflow
+## Workflow
 
-### 1. Discover the real contract
+### 1. Discover the Real Contract
 
-Define one CLI per service (except services sharing vendor authentication). Inspect
-real non-health read endpoints before coding, verify the actual authentication
-header and response shape, and capture the command tree and failure cases. Do not
-invent flags from API documentation alone. For HTTP clients, read
-[the Python API client pattern](references/python-api-client.md).
+Define one CLI per service. For API clients, inspect real non-health endpoints before coding, verify exact authentication headers and response shapes, and capture failure cases rather than guessing flags from docs alone.
 
-Choose Bash for local wrappers and filesystem pipelines. Choose Python for HTTP,
-JSON, authentication state, or three-level command trees.
+- Choose **Bash** (`set -euo pipefail`) for lightweight local wrappers and filesystem pipelines.
+- Choose **Python / Rust / Go** for HTTP, JSON manipulation, auth state, or multi-level subcommand trees.
 
-### 2. Build a predictable surface
+### 2. Build a Predictable Surface
 
-Use one consistent verb/resource convention. Every command should be non-interactive
-and flag-driven, reject unknown flags, and provide useful subcommand help with
-concrete examples. Make normal output human-readable, but support `--json` with a
-stable curated schema, normalized types, deterministic ordering, and no other stdout.
-Send diagnostics to stderr with truthful non-zero exit codes.
+- **Verb/resource convention**: Use consistent `<tool> <resource> <verb>` or `<tool> <verb>` naming.
+- **Non-interactive by default**: Reject unknown flags, read options from flags or env vars (never interactive stdin prompts unless explicitly requested), and provide concrete examples in `--help`.
+- **Dual output (`--json`)**: Keep normal stdout human-readable, and support `--json` with a stable schema, deterministic key ordering, typed values, and zero extra stdout noise.
+- **Stderr & exit codes**: Send warnings, progress, and errors strictly to stderr, and return truthful non-zero exit codes (`0` ok, `1` runtime failure, `2` usage/validation failure).
+- **Safe mutations**: Support `--dry-run` before mutating state (performing zero writes or prerequisite lookups), require `--yes`/`--force` for destructive actions, and make create/update/delete operations idempotent so reruns are safe.
+- **Lazy authentication**: `--help`, `--version`, and offline `--dry-run` must succeed without credentials.
 
-For any state change, implement `--dry-run` before data-fetching or mutation, and
-require an explicit `--yes`/`--force` gate for destructive work. Guard creation,
-updates, and deletion so reruns are safe. Authentication must be lazy: `--help` and
-safe dry-runs work without credentials.
+### 3. Verify the Contract
 
-Use the [advanced patterns](references/advanced-patterns.md) for chained dry-runs,
-third-party JSON, version-dependent behavior, and text matching. Use the
-[Bash scaffold](templates/bash-cli-scaffold.sh) when a local shell wrapper is the
-right fit.
-
-### 3. Verify the contract
-
-Run syntax checks, every command's `--help`, parse every `--json` response, check
-missing arguments and unknown flags, confirm errors are on stderr, exercise dry-run
-without credentials, and prove a second identical run is a no-op. Against a live
-service, test a real authenticated read and dry-run each mutation. Use the
-[agent-readiness checklist](references/agent-readiness-checklist.md) for the final
-review.
-
-### 4. Wrap and maintain
-
-Keep the entry-point skill concise and put conditional detail in references. A
-wrapper should explain what the CLI is for, setup, common commands, output meaning,
-and gotchas, not duplicate every flag. See the
-[skill-wrapper example](references/skill-wrapper-example.md). After real usage,
-record failures and prioritize fixes with the [improvement cycle](references/improvement-cycle.md).
+Before declaring a CLI done:
+1. Run static syntax/type/lint checks (`shellcheck`, `ruff` + `mypy`, or `cargo clippy`).
+2. Test every command's `--help` and `--json` output (parse with `jq`).
+3. Verify missing arguments and unknown flags return exit code `2` with clear stderr messages.
+4. Exercise `--dry-run` without credentials and confirm zero disk/remote mutations.
+5. Run the same mutating command twice to verify idempotency (second run is a clean no-op).
 
 ## Core Contracts
 
-- `--help` is the discoverable schema and includes examples.
+- `--help` is the discoverable schema and includes realistic usage examples.
 - `--json` is parseable on stdout alone; errors have stable machine-readable codes.
-- `--dry-run` describes exact intended changes and performs no writes or prerequisite lookups.
-- Mutations are explicitly authorized, idempotent, and report meaningful status.
-- Exit status distinguishes success, usage failure, and runtime failure.
+- `--dry-run` prints exact intended changes with zero writes.
+- Destructive mutations require `--yes`/`--force` and are idempotent on rerun.
+- Exit status distinguishes success (`0`), runtime failure (`1`), and usage/validation error (`2`).
 
 ## When Not to Use
 
-Do not use this skill for one-off interactive human commands, GUI/TUI or web UI
-design, conversational agent tools, or MCP servers. Read
-[the MCP-vs-CLI decision guide](references/mcp-vs-cli.md) for tool-boundary choices,
-and route general API contract design to
-[api-design-and-evolution](../api-design-and-evolution/SKILL.md).
-
-## References
-
-- [Python API client](references/python-api-client.md)
-- [Advanced patterns](references/advanced-patterns.md)
-- [Agent-readiness checklist](references/agent-readiness-checklist.md)
-- [Skill wrapper example](references/skill-wrapper-example.md)
-- [MCP vs CLI](references/mcp-vs-cli.md)
-- [Improvement cycle](references/improvement-cycle.md)
-- [Bash scaffold](templates/bash-cli-scaffold.sh)
+Do not use this skill for GUI/TUI or web UI design (use `opendesignmd` or `tui-design`), conversational bots (use `kuroko`), or MCP server architecture.

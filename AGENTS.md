@@ -45,7 +45,7 @@ These skills and rules apply unconditionally to every interaction, task, and rep
 - **Releases & Versioning** (`skills/build-tooling/git-release-craft/`):
   - **Mandatory Binary Release Trigger**: For any project producing compiled binaries or compile-time embedded assets (e.g. Rust, Go, C/C++), modifying code, dependencies, or embedded assets automatically mandates the complete release lifecycle (version bump, tag, release notes, publish, CI verification). Never stop at `git push` or leave binary users with stale distributions.
   - **Release Workflow & CI Checks**: Mandatory Linux x86_64 GitHub Actions release workflow (`.github/workflows/release.yml`) for all compiled binary projects (`x86_64-unknown-linux-gnu`). On Rust projects, verify `.github/workflows/` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --all-targets`; add them if missing.
-  - **Release Notes**: Aesthetic highlight format with icons and direct install commands.
+  - **Release Notes**: Minimal, plain-language highlights with direct install commands (zero decorative emojis).
   - **Autonomous Workflow Verification**: Actively track GitHub Actions CI/Release runs until green before declaring release complete. Autonomously diagnose and fix any pipeline failures in a closed self-healing loop without asking permission.
 - **Documentation & README Craft** (`skills/build-tooling/aesthetic-readme-craft/`):
   - **Icons & Buttons**: Crisp SVG icons + title, 1–2 sentence plain summary, and clickable Shields.io icon/image buttons instead of plain links or Unicode emojis.

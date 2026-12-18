@@ -2,13 +2,13 @@
 name: git-release-craft
 description: >-
   Automates the complete Git release lifecycle: atomic conventional commits, semantic version
-  bumps, mandatory Linux x86_64 GitHub Actions workflows for binary apps, rich aesthetic release
+  bumps, mandatory Linux x86_64 GitHub Actions workflows for binary apps, minimal user-friendly release
   descriptions, tag creation, and autonomous closed-loop workflow verification and self-healing.
 ---
 
 # `git-release-craft` Skill: Release Lifecycle & Workflow Verification
 
-Automates production releases with aesthetic, well-formatted release notes, mandatory multi-arch GitHub Actions workflows for binary applications, and autonomous verification and self-healing of CI/CD pipelines.
+Automates production releases with minimal, user-friendly release notes, Linux x86_64 GitHub Actions workflows for binary applications, and autonomous verification and self-healing of CI/CD pipelines.
 
 ---
 
@@ -123,29 +123,21 @@ Before tagging or creating a release:
 Every release must have a clean, minimal, user-friendly description (1 short line per item, no internal jargon or ASCII diagrams):
 
 ````markdown
-# 🌸 <Project Name> vX.Y.Z ✨
+# <Project Name> vX.Y.Z
 
 <One short sentence summarizing what this release brings.>
 
-### 🌟 What's New
+### What's New
 
-- **<Icon> <Short Title>**: <One short, plain-language sentence on what changed for the user.>
-- **<Icon> <Short Title>**: <One short, plain-language sentence on what changed for the user.>
+- **<Short Title>**: <One short, plain-language sentence on what changed for the user.>
+- **<Short Title>**: <One short, plain-language sentence on what changed for the user.>
 
-### 🚀 Install / Update
+### Install / Update
 
 ```bash
 <One-line curl installer, cargo install, or package manager command>
 ```
 ````
-
-### Example Icons to Use:
-- `✨` / `🌟` : Major new features
-- `⚡` / `🚀` : Performance boosts, cloud offloading
-- `📦` : Standalone binaries, asset bundling
-- `🤫` / `🛡️` : Silent clutter-free logging, security, safety
-- `🌸` / `🎨` : UI/TUI polish, aesthetics, styling
-- `🐛` / `🔧` : Bug fixes, stability patches
 
 ---
 
@@ -166,7 +158,7 @@ NOTES_EOF
 
 # 4. Create the official GitHub release
 gh release create vX.Y.Z \
-  --title "🌸 <Project Name> vX.Y.Z ✨" \
+  --title "<Project Name> vX.Y.Z" \
   --notes-file /tmp/release_notes.md
 
 rm -f /tmp/release_notes.md
@@ -228,8 +220,7 @@ Confirm that release artifacts are physically attached to the release:
 gh release view vX.Y.Z
 ```
 Verify:
-- Pre-compiled binaries/archives exist (e.g. `.tar.gz`, `.zip`, `.whl`).
-- Cross-platform targets are present (`x86_64` and `aarch64`).
+- Pre-compiled Linux `x86_64` archive and `.sha256` checksum exist (or wheel/zip for other ecosystems).
 
 ---
 

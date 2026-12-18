@@ -127,11 +127,11 @@ karakuri ensure /path/to/project
 | Stack | Skills installed |
 | :--- | :--- |
 | **Generic** (always) | `aesthetic-readme-craft`, `git-release-craft`, `git-repo-craft`, `codebase-digest`, `systematic-code-verification`, `karakuri`, `unslop`, `opendesignmd` |
-| **Rust** | `rust-clean-code` |
+| **Rust** | `rust-clean-code`, `rbuild` |
 | **Python** | `python-clean-code`, `rust-style-python` |
-| **Mobile** | `compose-clean-code` |
+| **Mobile** | `compose-clean-code`, `android-app-testing` |
 | **Shell** | `bash-clean-code` |
-| **Optional** (never auto-selected) | `tayori`, `kuroko`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design` |
+| **Optional** (never auto-selected) | `tayori`, `kuroko`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`, `xerj` |
 
 Generic guardrails are always included. Python projects receive both `python-clean-code` and `rust-style-python`.
 

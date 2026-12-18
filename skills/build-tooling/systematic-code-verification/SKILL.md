@@ -29,15 +29,10 @@ Eliminates the "fire-and-forget" assumption antipattern. Enforces rigorous, evid
 
 ## 2. The 3-Phase Verification Cycle (Mandatory Before Completion)
 
-Every code change, bugfix, or feature implementation must pass through all applicable phases of the verification cycle before completion:
-
-```text
-┌───────────────────────┐     ┌───────────────────────┐     ┌───────────────────────┐
-│        Phase 1        │     │        Phase 2        │     │        Phase 3        │
-│   Static Validation   │ ──> │    Test Execution     │ ──> │  Live Runtime Smoke   │
-│  (Compile, Lint, Typ) │     │ (Unit & Integrations) │     │  (CLI, Exec, Output)  │
-└───────────────────────┘     └───────────────────────┘     └───────────────────────┘
-```
+Every code change, bugfix, or feature implementation must pass through all three applicable phases in order:
+1. **Phase 1 — Static Validation** (compile, lint, typecheck)
+2. **Phase 2 — Test Execution** (unit and integration suites)
+3. **Phase 3 — Live Runtime Smoke Test** (real binary/CLI/HTTP execution and side-effect check)
 
 ### Phase 1: Static Validation & Compilation
 Code must build cleanly with **zero warnings and zero errors**:
@@ -83,16 +78,16 @@ Every completion message must explicitly show the evidence of verification:
 
 #### Example Proof Block:
 ```text
-✅ Phase 1 (Static Validation):
+Phase 1 (Static Validation):
    Command: cargo clippy --all-targets -- -D warnings
-   Output:  Checking karakuri v0.6.5 (/path/to/karakuri)
+   Output:  Checking karakuri v0.7.0 (/path/to/karakuri)
             Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.42s (0 warnings, clean)
 
-✅ Phase 2 (Test Execution):
+Phase 2 (Test Execution):
    Command: cargo test --all-targets
    Output:  test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-✅ Phase 3 (Live Runtime Smoke Test):
+Phase 3 (Live Runtime Smoke Test):
    Command: ./target/debug/karakuri audit .
    Output:  Exit code: 0
             ┌──────────────────────────────────────────────┐

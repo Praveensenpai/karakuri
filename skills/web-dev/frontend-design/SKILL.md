@@ -6,6 +6,8 @@ license: Complete terms in LICENSE.txt
 
 # Frontend Design
 
+> **Pinned Design Precedence (`opendesignmd`)**: Before brainstorming tokens or palettes, check `./DESIGN.md` and `./.agents/skills/app-design/SKILL.md` (see `opendesignmd`). If a design system is pinned, strictly use its colors, typography, spacing, and radii; apply `frontend-design` only for copy, layout polish, and accessibility within those pinned tokens.
+
 Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
 
 ## Ground your designs in the subject matter
