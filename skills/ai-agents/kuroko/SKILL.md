@@ -1,22 +1,23 @@
 ---
 name: kuroko
 description: >-
-  Manages, configures, tests, and reconciles Telegram bots declaratively via the Kuroko (黒子) CLI.
+  Manages, configures, and reconciles Telegram bots, channels, and groups via the Kuroko (黒子) CLI.
   Use whenever provisioning bots via @BotFather, managing bot commands/bios/descriptions/avatars,
-  diffing or syncing bots.toml against Telegram, or smoke-testing a live bot with kuroko send/read.
+  diffing or syncing bots.toml against Telegram, smoke-testing a live bot with kuroko send/read,
+  or creating, listing, and deleting Telegram channels and groups.
 ---
 
-# `kuroko` (黒子) — Declarative Telegram Bot Fleet Orchestrator
+# `kuroko` (黒子) — Declarative Telegram Fleet & Space Orchestrator
 
-`kuroko` is "Terraform for Telegram Bots": a Rust CLI that reconciles a declarative `bots.toml` spec against live Telegram state using a dual engine:
+`kuroko` is "Terraform for Telegram Bots": a Rust CLI that reconciles a declarative `bots.toml` spec and manages Telegram spaces using a dual engine:
 - **HTTP Bot API**: Fast, headless sync for bot names, descriptions, short bios, and `/command` menus (`--http-only`).
-- **MTProto User Session (`@BotFather`)**: Automates bot creation (`kuroko new`), avatars, video covers, privacy/group-join flags, and live bot messaging (`kuroko send` / `kuroko read`).
+- **MTProto User Session (`@BotFather` & Account Dialogs)**: Automates bot creation (`kuroko new`), avatars, video covers, privacy/group-join flags, live bot messaging (`kuroko send` / `kuroko read`), and channel/supergroup management (`kuroko channel` / `kuroko group`).
 
 ---
 
 ## 1. When to Use (vs. `telegram-bot` / `tayori`)
 
-- **Use `kuroko`** when managing bot identity, `@BotFather` provisioning, command menus, descriptions, avatars, privacy flags, fleet diffs, or sending live test messages to a bot.
+- **Use `kuroko`** when managing bot identity, `@BotFather` provisioning, command menus, descriptions, avatars, privacy flags, fleet diffs, sending live test messages to a bot, or creating/listing/deleting Telegram channels and groups (including `CACHE_CHANNEL_ID` setup).
 - **Use `telegram-bot`** when writing the bot's application code (Rust `teloxide`/`grammers`, Go `telebot`/`gotd`, live progress bars, inline keyboards).
 - **Use `tayori`** when you only want an agent/script to send notifications or interactive `[Approve]`/`[Reject]` prompts to your own Telegram.
 
@@ -103,17 +104,43 @@ kuroko send @my_example_bot "/start" --timeout 20
 kuroko read @my_example_bot -n 5
 ```
 
+### F. Channels & Groups (MTProto User Session)
+Requires an authenticated session (`kuroko login`). All `channel` and `group` subcommands support `--json`, and `create` / `delete` support `--dry-run`:
+
+```bash
+# Create a private channel (default; outputs ID, -100... Bot API ID, and invite link)
+kuroko channel create "<Title>" --private --about "<Description>" --json
+
+# Create a public channel or supergroup with @username
+kuroko channel create "<Title>" --public <username> --about "<Description>" --json
+kuroko group create "<Title>" --public <username> --json
+
+# Create a private supergroup
+kuroko group create "<Title>" --private --json
+
+# List channels or groups from account dialogs
+kuroko channel list --json
+kuroko group list --json
+
+# Preview or confirm permanent deletion (target: @username, numeric ID, -100... ID, or exact title)
+kuroko channel delete -1001234567890 --dry-run --json
+kuroko channel delete -1001234567890 --yes --json
+kuroko group delete @my_community --dry-run --json
+kuroko group delete @my_community --yes --json
+```
+
 ---
 
 ## 4. Operational Rules for AI Agents
 
-1. **Login Gate (Mandatory Before MTProto)**: Before running MTProto commands (`kuroko new`, `kuroko apply` without `--http-only`, `kuroko send`, `kuroko read`), check whether `${KUROKO_CONFIG_DIR:-$HOME/.config/kuroko}/kuroko.session` exists. If the session is missing, or any `kuroko` command reports `not authorized` / `Run \`kuroko login\` first`, **stop immediately and tell the user to run `kuroko login` first**—never hang on interactive phone, OTP, or 2FA prompts.
-2. **Zero Manual TOML Editing**: Never hand-edit `bots.toml`. Always mutate it via `kuroko init`, `kuroko bot set/rm`, `kuroko cmd add/rm`, or `kuroko import`.
-3. **Safe Secrets**: Store tokens as `env:VAR_NAME` (e.g. `env:RYOIKI_BOT_TOKEN`), never plaintext tokens in committed files.
-4. **Reconcile `kuroko diff` Drift Before Applying**: Always run `kuroko diff` (and `kuroko apply --dry-run`) before mutating Telegram state. If `kuroko diff` shows unexpected differences between `bots.toml` and live Telegram:
+1. **Login Gate (Mandatory Before MTProto)**: Before running MTProto commands (`kuroko new`, `kuroko apply` without `--http-only`, `kuroko send`, `kuroko read`, `kuroko channel`, `kuroko group`), check whether `${KUROKO_CONFIG_DIR:-$HOME/.config/kuroko}/kuroko.session` exists. If the session is missing, or any `kuroko` command reports `not authorized` / `Run \`kuroko login\` first`, **stop immediately and tell the user to run `kuroko login` first**—never hang on interactive phone, OTP, or 2FA prompts.
+2. **Safe Channel & Group Deletion**: Always run `kuroko channel delete <target> --dry-run` (or `group delete ... --dry-run`) and get explicit user confirmation before passing `--yes`.
+3. **Zero Manual TOML Editing**: Never hand-edit `bots.toml`. Always mutate it via `kuroko init`, `kuroko bot set/rm`, `kuroko cmd add/rm`, or `kuroko import`.
+4. **Safe Secrets**: Store tokens as `env:VAR_NAME` (e.g. `env:RYOIKI_BOT_TOKEN`), never plaintext tokens in committed files.
+5. **Reconcile `kuroko diff` Drift Before Applying**: Always run `kuroko diff` (and `kuroko apply --dry-run`) before mutating Telegram state. If `kuroko diff` shows unexpected differences between `bots.toml` and live Telegram:
    - **Never blindly overwrite live state.** Show the diff and ask the user whether to:
      - **Push local -> Telegram** (`kuroko apply --http-only` or `kuroko apply`), or
      - **Pull live -> local `bots.toml`** (`kuroko import --auto` / `kuroko import --token ... --id <bot_id>`, or update via `kuroko bot set` / `kuroko cmd add`).
    - Re-run `kuroko diff` afterward to confirm zero remaining drift.
-5. **Use `--http-only` for Headless Sync**: When only syncing commands, names, or descriptions without changing avatars/privacy, pass `--http-only` so no MTProto session is required.
-6. **Keep Commands Synced With Code**: Whenever adding or removing a bot command handler in source code, update it immediately via `kuroko cmd add` / `kuroko cmd rm` and run `kuroko diff` + `kuroko apply --http-only`.
+6. **Use `--http-only` for Headless Sync**: When only syncing commands, names, or descriptions without changing avatars/privacy, pass `--http-only` so no MTProto session is required.
+7. **Keep Commands Synced With Code**: Whenever adding or removing a bot command handler in source code, update it immediately via `kuroko cmd add` / `kuroko cmd rm` and run `kuroko diff` + `kuroko apply --http-only`.

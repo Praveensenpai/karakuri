@@ -95,7 +95,7 @@ Karakuri ships **23** embedded skills across generic, language, mobile, shell, a
 | [`android-app-testing`](skills/mobile-dev/android-app-testing/SKILL.md) | `mobile` | Full device + emulator QA verification with defect tracking. |
 | [`bash-clean-code`](skills/system-ops/bash-clean-code/SKILL.md) | `shell` | Enforces `set -euo pipefail`, ShellCheck clean, and cleanup traps. |
 | [`tayori`](skills/ai-agents/tayori/SKILL.md) | `optional` | Telegram interactive approval prompts and task alerts. |
-| [`kuroko`](skills/ai-agents/kuroko/SKILL.md) | `optional` | Declarative Telegram bot fleet and command management. |
+| [`kuroko`](skills/ai-agents/kuroko/SKILL.md) | `optional` | Declarative Telegram bots, commands, channels, and groups via CLI. |
 | [`telegram-bot`](skills/ai-agents/telegram-bot/SKILL.md) | `optional` | Systems-first (Rust/Go) Telegram bots with MTProto large-file support. |
 | [`xerj`](skills/ai-agents/xerj/SKILL.md) | `optional` | Local AST code search and persistent agent memory via MCP. |
 | [`cli-builder`](skills/build-tooling/cli-builder/SKILL.md) | `optional` | Non-interactive CLI design with `--json` and `--dry-run` contracts. |

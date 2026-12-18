@@ -82,7 +82,7 @@ Before writing, modifying, or refactoring code in any specific language or frame
   - Use `karakuri digest .` to synchronize `CODEBASE.md`.
   - Use `karakuri sync` to ensure cross-agent skill parity.
 - **Telegram Bot Management** (`skills/ai-agents/kuroko/`):
-  - Declarative bot fleets, commands, bios, and BotFather sync via `kuroko`.
+  - Declarative bot fleets, commands, bios, BotFather sync, and channels/groups (`create`/`list`/`delete`) via `kuroko`.
 - **Telegram Bot Development** (`skills/ai-agents/telegram-bot/`):
   - Prefer Rust (`teloxide`/`grammers`) or Go (`telebot`/`gotd`) over Python; use MTProto for large files (>20 MB download / >50 MB upload), HTML/MarkdownV2 escaping, and `kuroko` command sync.
 - **CLI Tool Development** (`skills/build-tooling/cli-builder/`):
