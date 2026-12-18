@@ -4,7 +4,7 @@ description: >-
   Manages, configures, and reconciles Telegram bots, channels, and groups via the Kuroko (黒子) CLI.
   Use whenever provisioning bots via @BotFather, managing bot commands/bios/descriptions/avatars,
   diffing or syncing bots.toml against Telegram, smoke-testing a live bot with kuroko send/read,
-  or creating, listing, and deleting Telegram channels and groups.
+  creating, listing, or deleting Telegram channels and groups, or managing admins and members.
 ---
 
 # `kuroko` (黒子) — Declarative Telegram Fleet & Space Orchestrator
@@ -17,7 +17,7 @@ description: >-
 
 ## 1. When to Use (vs. `telegram-bot` / `tayori`)
 
-- **Use `kuroko`** when managing bot identity, `@BotFather` provisioning, command menus, descriptions, avatars, privacy flags, fleet diffs, sending live test messages to a bot, or creating/listing/deleting Telegram channels and groups (including `CACHE_CHANNEL_ID` setup).
+- **Use `kuroko`** when managing bot identity, `@BotFather` provisioning, command menus, descriptions, avatars, privacy flags, fleet diffs, sending live test messages to a bot, creating/listing/deleting Telegram channels and groups (including `CACHE_CHANNEL_ID` setup), or promoting/demoting admins and adding/removing members.
 - **Use `telegram-bot`** when writing the bot's application code (Rust `teloxide`/`grammers`, Go `telebot`/`gotd`, live progress bars, inline keyboards).
 - **Use `tayori`** when you only want an agent/script to send notifications or interactive `[Approve]`/`[Reject]` prompts to your own Telegram.
 
@@ -105,7 +105,9 @@ kuroko read @my_example_bot -n 5
 ```
 
 ### F. Channels & Groups (MTProto User Session)
-Requires an authenticated session (`kuroko login`). All `channel` and `group` subcommands support `--json`, and `create` / `delete` support `--dry-run`:
+Requires an authenticated session (`kuroko login`). All `channel` and `group` subcommands support `--json`, and all mutating actions (`create`, `delete`, `promote`, `demote`, `add`, `remove`) support `--dry-run`.
+
+Space targets resolve by invite link (`https://t.me/+<hash>`, `t.me/joinchat/<hash>`), `@username`, `https://t.me/<username>`, bare numeric ID, `-100...` Bot API ID (`-...` for basic groups), or exact title. User targets accept `@username`, `https://t.me/<username>`, or a positive dialog numeric ID.
 
 ```bash
 # Create a private channel (default; outputs ID, -100... Bot API ID, and invite link)
@@ -122,11 +124,28 @@ kuroko group create "<Title>" --private --json
 kuroko channel list --json
 kuroko group list --json
 
-# Preview or confirm permanent deletion (target: @username, numeric ID, -100... ID, or exact title)
+# Preview or confirm permanent deletion
 kuroko channel delete -1001234567890 --dry-run --json
 kuroko channel delete -1001234567890 --yes --json
 kuroko group delete @my_community --dry-run --json
 kuroko group delete @my_community --yes --json
+
+# Promote or demote bots/users as channel or group admins
+# Default --rights: `post` for channels; `delete,invite,pin` for groups
+# Valid --rights: post, edit, delete, ban, invite, pin, change-info, add-admins, anonymous, manage-call
+# `--all` grants all standard rights (excluding `anonymous`); `--rank` sets a custom admin title
+kuroko channel promote "https://t.me/+<invite_hash>" @<bot_username> --json
+kuroko channel promote @<channel> @<bot_username> --rights post,edit,delete --rank Publisher --json
+kuroko group promote "<Title>" @<bot_username> --all --json
+kuroko channel demote @<channel> @<bot_username> --dry-run --json
+kuroko channel demote @<channel> @<bot_username> --yes --json
+
+# Add or remove members
+# Groups accept users and bots; broadcast channels accept users (add bots via `promote`)
+kuroko group add "<Title>" @alice @<bot_username> --json
+kuroko channel add @<channel> @alice --json
+kuroko group remove "<Title>" @alice --dry-run --json
+kuroko group remove "<Title>" @alice --yes --json
 ```
 
 ---
@@ -134,7 +153,7 @@ kuroko group delete @my_community --yes --json
 ## 4. Operational Rules for AI Agents
 
 1. **Login Gate (Mandatory Before MTProto)**: Before running MTProto commands (`kuroko new`, `kuroko apply` without `--http-only`, `kuroko send`, `kuroko read`, `kuroko channel`, `kuroko group`), check whether `${KUROKO_CONFIG_DIR:-$HOME/.config/kuroko}/kuroko.session` exists. If the session is missing, or any `kuroko` command reports `not authorized` / `Run \`kuroko login\` first`, **stop immediately and tell the user to run `kuroko login` first**—never hang on interactive phone, OTP, or 2FA prompts.
-2. **Safe Channel & Group Deletion**: Always run `kuroko channel delete <target> --dry-run` (or `group delete ... --dry-run`) and get explicit user confirmation before passing `--yes`.
+2. **Safe Space Deletion, Demotion & Removal**: Always run `--dry-run` first and get explicit user confirmation before passing `--yes` to `kuroko channel|group delete`, `demote`, or `remove`.
 3. **Zero Manual TOML Editing**: Never hand-edit `bots.toml`. Always mutate it via `kuroko init`, `kuroko bot set/rm`, `kuroko cmd add/rm`, or `kuroko import`.
 4. **Safe Secrets**: Store tokens as `env:VAR_NAME` (e.g. `env:RYOIKI_BOT_TOKEN`), never plaintext tokens in committed files.
 5. **Reconcile `kuroko diff` Drift Before Applying**: Always run `kuroko diff` (and `kuroko apply --dry-run`) before mutating Telegram state. If `kuroko diff` shows unexpected differences between `bots.toml` and live Telegram:
