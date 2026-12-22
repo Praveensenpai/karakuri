@@ -133,7 +133,7 @@ src/<package_name>/
 
 ---
 
-## 7. Pre-Commit Verification Checklist
+## 7. Pre-Commit Quality Gates (Not Runtime Verification)
 
 ```bash
 # Auto-fix linting & import sorting
@@ -143,9 +143,11 @@ uv run ruff check --select I --fix
 # Format code
 uv run ruff format
 
-# Static type verification
+# Static type check
 uv run mypy .
 
 # Run test suite
 uv run pytest
 ```
+
+> These are quality gates only. Verify changed behavior by actually running the Python app/script/UI with real inputs per `systematic-code-verification`.

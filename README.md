@@ -80,7 +80,7 @@ Karakuri ships **23** embedded skills across generic, language, mobile, shell, a
 | Skill | Scope | Purpose |
 | :--- | :--- | :--- |
 | [`karakuri`](skills/build-tooling/karakuri/SKILL.md) | `generic` | Audits clean-code limits, builds `CODEBASE.md`, and syncs skills. |
-| [`systematic-code-verification`](skills/build-tooling/systematic-code-verification/SKILL.md) | `generic` | Enforces compile, test, and live smoke-test proof before completion. |
+| [`systematic-code-verification`](skills/build-tooling/systematic-code-verification/SKILL.md) | `generic` | Requires real app/binary/UI verification of changed behavior before completion. |
 | [`codebase-digest`](skills/build-tooling/codebase-digest/SKILL.md) | `generic` | Maintains a compact `CODEBASE.md` map of modules and symbols. |
 | [`aesthetic-readme-craft`](skills/build-tooling/aesthetic-readme-craft/SKILL.md) | `generic` | Crafts minimal, non-dev-friendly READMEs with icons and clickable buttons. |
 | [`git-release-craft`](skills/build-tooling/git-release-craft/SKILL.md) | `generic` | Automates semver bumps, release notes, tags, and CI verification. |

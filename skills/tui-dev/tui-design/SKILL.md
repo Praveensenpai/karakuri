@@ -520,12 +520,12 @@ Never produce TUIs that:
 
 ## Verification Checklist
 
-Before reporting a TUI task as done, verify:
+Before reporting a TUI task as done, actually launch the TUI in a PTY and exercise the changed behavior. Build, tests, and formatter are quality gates only; they do not verify rendering or interaction.
 
 ```text
-[ ] Builds successfully
-[ ] Tests pass
-[ ] Formatter passes
+[ ] Quality gates only (not verification): build, tests, formatter pass
+[ ] Real TUI launched in a PTY and changed screens/interactions exercised (not just --help or startup)
+[ ] Screenshots/screen captures inspected at realistic sizes
 [ ] No unnecessary dependencies
 [ ] Terminal state is restored on all exit paths
 [ ] Resize works (small → large → small, incl. below minimum)

@@ -112,11 +112,11 @@ impl CodebaseDigest {
         out.push_str("3. **Persistence / I/O**: Domain logic calls infra for disk/terminal I/O.\n");
         out.push_str("4. **Exit**: Graceful termination with standard exit codes.\n\n");
 
-        out.push_str("## 5. Verification Commands\n```bash\n");
+        out.push_str("## 5. Build, Test & Lint Gates (Not Runtime Verification)\n```bash\n");
         out.push_str(&format!("{}\n", self.build_cmd));
         out.push_str(&format!("{}\n", self.test_cmd));
         out.push_str(&format!("{}\n", self.lint_cmd));
-        out.push_str("```\n");
+        out.push_str("# Gates only; verify changed behavior by running the app/binary/UI.\n```\n");
     }
 }
 

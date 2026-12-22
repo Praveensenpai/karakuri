@@ -93,6 +93,5 @@ Always configure a complete bot profile and command menu via `kuroko` (never man
 ## 5. Verification Before Completion
 
 Follow `systematic-code-verification`:
-1. **Static**: `rbuild --clippy` / `cargo clippy --all-targets -- -D warnings` + `cargo fmt --check` (or `go vet ./...`).
-2. **Unit Tests**: Test command parsing, HTML escaping, progress-bar formatting/throttling, `callback_data` (`<= 64` bytes), and auth checks.
-3. **Live Smoke Test**: Verify connectivity (`getMe` or MTProto `sign_in_bot`), command handling, progress edits, and temp-file cleanup.
+1. **Static & Test Gates (not verification)**: `rbuild --clippy` / `cargo clippy --all-targets -- -D warnings` + `cargo fmt --check` (or `go vet ./...`), plus unit tests for command parsing, HTML escaping, progress-bar formatting/throttling, `callback_data` (`<= 64` bytes), and auth checks.
+2. **Live Verification (mandatory)**: Run the real bot against Telegram and exercise the changed behavior: verify connectivity (`getMe` or MTProto `sign_in_bot`), send real commands and inspect replies, confirm command handling, progress edits, and temp-file cleanup. Unit tests and linters alone are not verification.

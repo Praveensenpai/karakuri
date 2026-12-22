@@ -19,8 +19,8 @@ Agents MUST invoke `karakuri` commands during the following development lifecycl
 
 1. **Project Entry (Mandatory Latest Rules & Skills Update)**:
    - Before planning or editing code in any project, run `karakuri update`, `karakuri ensure .`, `karakuri install -g -r -y`, and (when local rule files exist) `karakuri install -p -r -y` so outdated rules and skills are replaced with the latest embedded versions.
-2. **Phase 1 Verification (Mandatory Audit)**:
-   - Before declaring any coding task, refactor, or bug fix complete, run `karakuri audit .` to guarantee zero line bloat, nesting violations, or clippy warnings.
+2. **Phase 1 Quality Gate (Mandatory Audit)**:
+   - Before declaring any coding task, refactor, or bug fix complete, run `karakuri audit .` to guarantee zero line bloat, nesting violations, or clippy warnings. This is a static quality gate, not runtime verification; pair it with the live checks in `systematic-code-verification`.
 3. **End-of-Iteration Indexing (Mandatory Digest)**:
    - Whenever source files, structs, enums, or functions are created, renamed, or modified, run `karakuri digest .` to automatically synchronize `CODEBASE.md`.
 4. **Multi-Agent Setup & Sync**:
@@ -154,7 +154,7 @@ Do not install blindly. On project entry:
 
 ## 3. Autonomous Closed-Loop Workflows for Agents
 
-### Workflow A: Pre-Completion Verification Loop
+### Workflow A: Pre-Completion Quality Gate Loop
 Before ending a coding iteration:
 1. Run `karakuri audit .`.
 2. If violations are reported (exit code 1):
@@ -163,6 +163,7 @@ Before ending a coding iteration:
    - Fix all clippy warnings.
 3. Re-run `karakuri audit .` until terminal output proves:
    `✔ All clean-code rules and documentation standards satisfied!`.
+4. This audit is a static quality gate only; it never replaces running the real app/binary/UI per `systematic-code-verification`.
 
 ### Workflow B: Mandatory Doc & Semantic Index Update Loop
 At the end of any iteration touching source code, CLI commands, features, or workflows:
