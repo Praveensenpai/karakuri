@@ -64,6 +64,9 @@ pub enum Command {
     Update(UpdateArgs),
     /// Detect the project stack and install only the matching skills
     Ensure(EnsureArgs),
+    /// Run the complete workflow: update → ensure → install → digest → audit.
+    /// Stops immediately if any step fails. Use --yes to skip confirmation prompts.
+    Full(FullArgs),
 }
 
 #[derive(Args, Debug, Default, Clone)]
@@ -123,7 +126,7 @@ impl InstallArgs {
     }
 }
 
-#[derive(Args, Debug, Clone)]
+#[derive(Args, Debug, Default, Clone)]
 pub struct AuditArgs {
     /// Target directory to audit (defaults to current directory)
     #[arg(default_value = ".")]
@@ -211,6 +214,13 @@ pub struct EnsureArgs {
     /// Target project directory (defaults to current directory)
     #[arg(default_value = ".")]
     pub path: PathBuf,
+}
+
+#[derive(Args, Debug, Default, Clone)]
+pub struct FullArgs {
+    /// Skip confirmation prompts (assume yes for all steps)
+    #[arg(short = 'y', long = "yes")]
+    pub yes: bool,
 }
 
 impl Cli {

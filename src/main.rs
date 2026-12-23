@@ -10,6 +10,7 @@ mod infra;
 mod tui;
 
 use cli::{AuditArgs, Cli, Command, DigestArgs, EnsureArgs, InstallArgs, SyncArgs, UpdateArgs};
+use crate::cli::args::FullArgs;
 use domain::InstallationScope;
 use error::Result;
 
@@ -23,6 +24,7 @@ fn run() -> Result<()> {
         Some(Command::Sync(args)) => handle_sync(args),
         Some(Command::Update(args)) => handle_update(args),
         Some(Command::Ensure(args)) => handle_ensure(args),
+        Some(Command::Full(args)) => handle_full(args),
         None => {
             let args = cli.resolved_install_args();
             handle_install(args)
@@ -150,6 +152,63 @@ fn handle_update(args: UpdateArgs) -> Result<()> {
     println!("  \u{25c7}  Checking for the latest Karakuri release...");
     let outcome = infra::Updater::run(&args.to_domain_options())?;
     tui::print_update_report(&outcome);
+    Ok(())
+}
+
+fn handle_full(_args: FullArgs) -> Result<()> {
+    println!("  \u{25c7}  Running full karakuri workflow...");
+    println!("  \u{2502}  Step 1/5: Updating karakuri binary and embedded rules/skills");
+    match infra::Updater::run(&domain::UpdateOptions { check_only: false, force: false }) {
+        Ok(_) => println!("  \u{2502}  ✔ Step 1 complete"),
+        Err(err) => {
+            println!("  \u{25c7}  ✖ Step 1 failed: {}", err);
+            return Err(err);
+        }
+    }
+
+    println!("  \u{2502}  Step 2/5: Ensuring skills for project stack");
+    match infra::ensure(Path::new(".")) {
+        Ok(_) => println!("  \u{2502}  ✔ Step 2 complete"),
+        Err(err) => {
+            println!("  \u{25c7}  ✖ Step 2 failed: {}", err);
+            return Err(err);
+        }
+    }
+
+    println!("  \u{2502}  Step 3/5: Installing rules and all modular skills");
+    let scope = InstallationScope::Project;
+    let target = crate::domain::InstallTarget::All;
+    let detected = infra::detector::detect(Path::new("."));
+    let filter = crate::domain::SkillFilter::Auto;
+    let skills = infra::selector::select_skills(&filter, &detected);
+    match infra::install(scope, target, &skills) {
+        Ok(_) => println!("  \u{2502}  ✔ Step 3 complete"),
+        Err(err) => {
+            println!("  \u{25c7}  ✖ Step 3 failed: {}", err);
+            return Err(err);
+        }
+    }
+
+    println!("  \u{2502}  Step 4/5: Generating/update CODEBASE.md semantic index");
+    match infra::DigestBuilder::build(Path::new(".")) {
+        Ok(_) => println!("  \u{2502}  ✔ Step 4 complete"),
+        Err(err) => {
+            println!("  \u{25c7}  ✖ Step 4 failed: {}", err);
+            return Err(err);
+        }
+    }
+
+    println!("  \u{2502}  Step 5/5: Auditing codebase against clean-code rules");
+    let opts = crate::cli::args::AuditArgs::default();
+    match infra::run_audit(&opts.to_domain_options()) {
+        Ok(_) => println!("  \u{2502}  ✔ Step 5 complete"),
+        Err(err) => {
+            println!("  \u{25c7}  ✖ Step 5 failed: {}", err);
+            return Err(err);
+        }
+    }
+
+    println!("  \u{25c7}  ✅ Full workflow completed successfully!");
     Ok(())
 }
 
