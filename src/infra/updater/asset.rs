@@ -5,25 +5,37 @@ use sha2::{Digest, Sha256};
 use crate::error::{KarakuriError, Result};
 
 const REPO: &str = "https://github.com/Praveensenpai/karakuri";
+const REPO_API: &str = "https://api.github.com/repos/Praveensenpai/karakuri";
 
 pub fn latest_tag() -> Result<String> {
-    let url = format!("{REPO}/releases/latest");
-    let resp = ureq::get(&url).call().map_err(|e| KarakuriError::Network {
-        url: url.clone(),
-        message: e.to_string(),
-    })?;
+    let url = format!("{REPO_API}/releases/latest");
+    let body = ureq::get(&url)
+        .set("Accept", "application/vnd.github+json")
+        .call()
+        .map_err(|e| KarakuriError::Network {
+            url: url.clone(),
+            message: e.to_string(),
+        })?
+        .into_string()
+        .map_err(|e| KarakuriError::Network {
+            url: url.clone(),
+            message: e.to_string(),
+        })?;
 
-    // ureq follows redirects; the effective URL ends with /tag/<tag>.
-    let effective = resp.get_url().to_string();
-    effective
-        .rsplit('/')
-        .next()
-        .filter(|t| !t.is_empty())
-        .map(str::to_string)
-        .ok_or_else(|| KarakuriError::Network {
-            url,
-            message: "could not parse release tag from redirect".to_string(),
-        })
+    parse_tag_name(&body).ok_or_else(|| KarakuriError::Network {
+        url,
+        message: "could not parse tag_name from release JSON".to_string(),
+    })
+}
+
+/// Extracts `tag_name` from a GitHub release JSON payload without a JSON
+/// dependency. Returns `None` when the field is missing or empty.
+fn parse_tag_name(json: &str) -> Option<String> {
+    let rest = json.split("\"tag_name\"").nth(1)?;
+    let rest = rest.trim_start().strip_prefix(':')?.trim_start();
+    let rest = rest.strip_prefix('"')?;
+    let tag = &rest[..rest.find('"')?];
+    (!tag.is_empty()).then(|| tag.to_string())
 }
 
 pub fn asset_name() -> Result<String> {
@@ -98,6 +110,24 @@ fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_parse_tag_name_extracts_release_tag() {
+        let json = r#"{"url":"https://api.github.com/...","tag_name":"v0.8.10","name":"v0.8.10"}"#;
+        assert_eq!(parse_tag_name(json).as_deref(), Some("v0.8.10"));
+    }
+
+    #[test]
+    fn test_parse_tag_name_tolerates_whitespace() {
+        let json = "{ \"tag_name\" :  \"v1.2.3\" }";
+        assert_eq!(parse_tag_name(json).as_deref(), Some("v1.2.3"));
+    }
+
+    #[test]
+    fn test_parse_tag_name_rejects_missing_or_empty() {
+        assert_eq!(parse_tag_name(r#"{"name":"v1.0.0"}"#), None);
+        assert_eq!(parse_tag_name(r#"{"tag_name":""}"#), None);
+    }
 
     #[test]
     fn test_asset_name_has_tarball_suffix() {
