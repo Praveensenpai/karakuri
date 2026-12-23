@@ -9,6 +9,8 @@ Before planning, coding, or making any changes to this project, **always** run t
 4. **`karakuri digest .`** — Generate/update the main `CODEBASE.md` semantic index (module listings, functions, types, build/test/lint commands).
 5. **`karakuri audit .`** — Audit the codebase against clean-code rules & documentation standards.
 
+> **Execute all 5 steps in one command**: `karakuri full` (or `karakuri full --yes` to skip confirmation prompts). This runs the steps sequentially and stops immediately if any step fails.
+
 > **Note**: Steps 1–3 above are also referenced in the "Latest Rules & Skills First" section below. Steps 4–5 (CODEBASE.md generation and audit) are equally mandatory and must not be skipped.
 
 ---
