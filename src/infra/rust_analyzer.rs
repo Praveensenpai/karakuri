@@ -121,9 +121,46 @@ fn check_function(
     max_nesting_depth: usize,
     violations: &mut Vec<Violation>,
 ) {
-    let fn_name = f.sig.ident.to_string();
-    let start_line = f.sig.span().start().line;
-    let end_line = f.block.span().end().line;
+    check_fn_metrics(
+        &f.sig,
+        &f.block,
+        path,
+        (max_fn_lines, max_nesting_depth),
+        violations,
+    );
+}
+
+fn check_impl_block(
+    i: &ItemImpl,
+    path: &Path,
+    max_fn_lines: usize,
+    max_nesting_depth: usize,
+    violations: &mut Vec<Violation>,
+) {
+    for item in &i.items {
+        if let syn::ImplItem::Fn(method) = item {
+            check_fn_metrics(
+                &method.sig,
+                &method.block,
+                path,
+                (max_fn_lines, max_nesting_depth),
+                violations,
+            );
+        }
+    }
+}
+
+fn check_fn_metrics(
+    sig: &syn::Signature,
+    block: &syn::Block,
+    path: &Path,
+    limits: (usize, usize),
+    violations: &mut Vec<Violation>,
+) {
+    let (max_fn_lines, max_nesting_depth) = limits;
+    let fn_name = sig.ident.to_string();
+    let start_line = sig.span().start().line;
+    let end_line = block.span().end().line;
     let fn_lines = end_line.saturating_sub(start_line) + 1;
 
     if fn_lines > max_fn_lines {
@@ -138,7 +175,7 @@ fn check_function(
         });
     }
 
-    let depth = calculate_block_depth(&f.block.stmts, 0);
+    let depth = calculate_block_depth(&block.stmts, 0);
     if depth > max_nesting_depth {
         violations.push(Violation {
             path: path.to_path_buf(),
@@ -149,48 +186,6 @@ fn check_function(
                 line_no: start_line,
             },
         });
-    }
-}
-
-fn check_impl_block(
-    i: &ItemImpl,
-    path: &Path,
-    max_fn_lines: usize,
-    max_nesting_depth: usize,
-    violations: &mut Vec<Violation>,
-) {
-    for item in &i.items {
-        if let syn::ImplItem::Fn(method) = item {
-            let fn_name = method.sig.ident.to_string();
-            let start_line = method.sig.span().start().line;
-            let end_line = method.block.span().end().line;
-            let fn_lines = end_line.saturating_sub(start_line) + 1;
-
-            if fn_lines > max_fn_lines {
-                violations.push(Violation {
-                    path: path.to_path_buf(),
-                    kind: ViolationKind::FunctionTooLong {
-                        name: fn_name.clone(),
-                        lines: fn_lines,
-                        limit: max_fn_lines,
-                        line_no: start_line,
-                    },
-                });
-            }
-
-            let depth = calculate_block_depth(&method.block.stmts, 0);
-            if depth > max_nesting_depth {
-                violations.push(Violation {
-                    path: path.to_path_buf(),
-                    kind: ViolationKind::NestingTooDeep {
-                        name: fn_name,
-                        depth,
-                        limit: max_nesting_depth,
-                        line_no: start_line,
-                    },
-                });
-            }
-        }
     }
 }
 
@@ -258,9 +253,26 @@ fn item_attrs(item: &Item) -> &[syn::Attribute] {
     }
 }
 
+fn is_forbidden_attr(attr: &syn::Attribute) -> bool {
+    if attr.path().is_ident("allow") || attr.path().is_ident("expect") {
+        return true;
+    }
+    if attr.path().is_ident("cfg_attr") {
+        let mut found = false;
+        let _ = attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("allow") || meta.path.is_ident("expect") {
+                found = true;
+            }
+            Ok(())
+        });
+        return found;
+    }
+    false
+}
+
 fn collect_attr_violations(attrs: &[syn::Attribute], path: &Path, violations: &mut Vec<Violation>) {
     for attr in attrs {
-        if attr.path().is_ident("allow") || attr.path().is_ident("expect") {
+        if is_forbidden_attr(attr) {
             let formatted = quote::quote!(#attr).to_string();
             let line_no = attr.span().start().line;
             violations.push(Violation {
@@ -282,17 +294,50 @@ fn check_impl_attributes(impl_block: &ItemImpl, path: &Path, violations: &mut Ve
     }
 }
 
+fn check_trait_attributes(
+    trait_block: &syn::ItemTrait,
+    path: &Path,
+    violations: &mut Vec<Violation>,
+) {
+    for trait_item in &trait_block.items {
+        if let syn::TraitItem::Fn(method) = trait_item {
+            collect_attr_violations(&method.attrs, path, violations);
+        }
+    }
+}
+
+fn check_fields_attributes(fields: &syn::Fields, path: &Path, violations: &mut Vec<Violation>) {
+    for field in fields {
+        collect_attr_violations(&field.attrs, path, violations);
+    }
+}
+
+fn check_enum_attributes(item_enum: &syn::ItemEnum, path: &Path, violations: &mut Vec<Violation>) {
+    for variant in &item_enum.variants {
+        collect_attr_violations(&variant.attrs, path, violations);
+        check_fields_attributes(&variant.fields, path, violations);
+    }
+}
+
 fn check_forbidden_attributes(items: &[Item], path: &Path, violations: &mut Vec<Violation>) {
     for item in items {
-        collect_attr_violations(item_attrs(item), path, violations);
+        check_item_forbidden_attrs(item, path, violations);
+    }
+}
 
-        if let Item::Impl(impl_block) = item {
-            check_impl_attributes(impl_block, path, violations);
-        } else if let Item::Mod(module) = item {
-            if let Some((_, sub_items)) = &module.content {
-                check_forbidden_attributes(sub_items, path, violations);
+fn check_item_forbidden_attrs(item: &Item, path: &Path, violations: &mut Vec<Violation>) {
+    collect_attr_violations(item_attrs(item), path, violations);
+    match item {
+        Item::Impl(b) => check_impl_attributes(b, path, violations),
+        Item::Trait(b) => check_trait_attributes(b, path, violations),
+        Item::Struct(s) => check_fields_attributes(&s.fields, path, violations),
+        Item::Enum(e) => check_enum_attributes(e, path, violations),
+        Item::Mod(m) => {
+            if let Some((_, sub)) = &m.content {
+                check_forbidden_attributes(sub, path, violations);
             }
         }
+        _ => {}
     }
 }
 
@@ -323,6 +368,27 @@ mod tests {
             fn unused_function() {}
             #[expect(clippy::needless_return)]
             fn another_fn() {}
+        "#;
+        let violations = RustAnalyzer::audit_source(&PathBuf::from("src/test.rs"), code, 60, 3);
+        assert_eq!(violations.len(), 3);
+        assert!(violations
+            .iter()
+            .all(|v| matches!(v.kind, ViolationKind::ForbiddenPattern { .. })));
+    }
+
+    #[test]
+    fn test_audit_detects_nested_forbidden_attributes() {
+        let code = r#"
+            trait Demo {
+                #[allow(dead_code)]
+                fn run(&self);
+            }
+            struct Holder {
+                #[allow(dead_code)]
+                field: u8,
+            }
+            #[cfg_attr(test, allow(dead_code))]
+            fn guarded() {}
         "#;
         let violations = RustAnalyzer::audit_source(&PathBuf::from("src/test.rs"), code, 60, 3);
         assert_eq!(violations.len(), 3);

@@ -69,6 +69,9 @@ karakuri digest .
 
 # Update karakuri and embedded skills
 karakuri update
+
+# Run full workflow (update, ensure, rules install, digest, audit)
+karakuri full --yes
 ```
 
 ---

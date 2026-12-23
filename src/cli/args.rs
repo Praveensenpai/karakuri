@@ -64,8 +64,7 @@ pub enum Command {
     Update(UpdateArgs),
     /// Detect the project stack and install only the matching skills
     Ensure(EnsureArgs),
-    /// Run the complete workflow: update → ensure → install → digest → audit.
-    /// Stops immediately if any step fails. Use --yes to skip confirmation prompts.
+    /// Run update, ensure, rules install, digest, and audit sequentially
     Full(FullArgs),
 }
 
@@ -126,7 +125,7 @@ impl InstallArgs {
     }
 }
 
-#[derive(Args, Debug, Default, Clone)]
+#[derive(Args, Debug, Clone)]
 pub struct AuditArgs {
     /// Target directory to audit (defaults to current directory)
     #[arg(default_value = ".")]
@@ -155,6 +154,21 @@ pub struct AuditArgs {
     /// Skip checking for README.md presence
     #[arg(long)]
     pub no_readme: bool,
+}
+
+impl Default for AuditArgs {
+    fn default() -> Self {
+        let defaults = AuditOptions::default();
+        Self {
+            path: defaults.path,
+            max_file_lines: defaults.max_file_lines,
+            max_fn_lines: defaults.max_fn_lines,
+            max_depth: defaults.max_nesting_depth,
+            no_clippy: !defaults.check_clippy,
+            no_codebase: !defaults.check_codebase_md,
+            no_readme: !defaults.check_readme_md,
+        }
+    }
 }
 
 impl AuditArgs {
@@ -259,5 +273,23 @@ impl InstallArgs {
         } else {
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn audit_args_default_matches_domain_defaults() {
+        let args = AuditArgs::default().to_domain_options();
+        let expected = AuditOptions::default();
+        assert_eq!(args.path, expected.path);
+        assert_eq!(args.max_file_lines, expected.max_file_lines);
+        assert_eq!(args.max_fn_lines, expected.max_fn_lines);
+        assert_eq!(args.max_nesting_depth, expected.max_nesting_depth);
+        assert_eq!(args.check_clippy, expected.check_clippy);
+        assert_eq!(args.check_codebase_md, expected.check_codebase_md);
+        assert_eq!(args.check_readme_md, expected.check_readme_md);
     }
 }

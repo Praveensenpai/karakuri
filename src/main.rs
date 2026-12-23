@@ -9,9 +9,10 @@ mod error;
 mod infra;
 mod tui;
 
-use crate::cli::args::FullArgs;
-use cli::{AuditArgs, Cli, Command, DigestArgs, EnsureArgs, InstallArgs, SyncArgs, UpdateArgs};
-use domain::InstallationScope;
+use cli::{
+    AuditArgs, Cli, Command, DigestArgs, EnsureArgs, FullArgs, InstallArgs, SyncArgs, UpdateArgs,
+};
+use domain::{InstallTarget, InstallationScope};
 use error::Result;
 
 fn run() -> Result<()> {
@@ -155,63 +156,80 @@ fn handle_update(args: UpdateArgs) -> Result<()> {
     Ok(())
 }
 
-fn handle_full(_args: FullArgs) -> Result<()> {
+fn handle_full(args: FullArgs) -> Result<()> {
     println!("  \u{25c7}  Running full karakuri workflow...");
-    println!("  \u{2502}  Step 1/5: Updating karakuri binary and embedded rules/skills");
-    match infra::Updater::run(&domain::UpdateOptions {
-        check_only: false,
-        force: false,
-    }) {
-        Ok(_) => println!("  \u{2502}  ✔ Step 1 complete"),
-        Err(err) => {
-            println!("  \u{25c7}  ✖ Step 1 failed: {}", err);
-            return Err(err);
-        }
+    if !args.yes && !tui::confirm_installation()? {
+        println!(
+            "  \u{25c7}  {}\n",
+            "Workflow cancelled by user.".bright_yellow()
+        );
+        return Ok(());
     }
 
+    if std::env::var_os("KARAKURI_SKIP_UPDATE").is_none() {
+        run_full_update_step()?;
+    }
+
+    let project = Path::new(".");
     println!("  \u{2502}  Step 2/5: Ensuring skills for project stack");
-    match infra::ensure(Path::new(".")) {
-        Ok(_) => println!("  \u{2502}  ✔ Step 2 complete"),
-        Err(err) => {
-            println!("  \u{25c7}  ✖ Step 2 failed: {}", err);
-            return Err(err);
-        }
-    }
+    let ensure_report = infra::ensure(project)?;
+    tui::print_ensure_report(&ensure_report);
 
-    println!("  \u{2502}  Step 3/5: Installing rules and all modular skills");
-    let scope = InstallationScope::Project;
-    let target = crate::domain::InstallTarget::All;
-    let detected = infra::detector::detect(Path::new("."));
-    let filter = crate::domain::SkillFilter::Auto;
-    let skills = infra::selector::select_skills(&filter, &detected);
-    match infra::install(scope, target, &skills) {
-        Ok(_) => println!("  \u{2502}  ✔ Step 3 complete"),
-        Err(err) => {
-            println!("  \u{25c7}  ✖ Step 3 failed: {}", err);
-            return Err(err);
-        }
-    }
+    println!("  \u{2502}  Step 3/5: Installing latest global and project rules");
+    let mut records = infra::install(InstallationScope::Global, InstallTarget::Rules, &[])?;
+    records.extend(infra::install(
+        InstallationScope::Project,
+        InstallTarget::Rules,
+        &[],
+    )?);
+    tui::print_success_box(&records);
 
-    println!("  \u{2502}  Step 4/5: Generating/update CODEBASE.md semantic index");
-    match infra::DigestBuilder::build(Path::new(".")) {
-        Ok(_) => println!("  \u{2502}  ✔ Step 4 complete"),
-        Err(err) => {
-            println!("  \u{25c7}  ✖ Step 4 failed: {}", err);
-            return Err(err);
-        }
-    }
+    println!("  \u{2502}  Step 4/5: Updating CODEBASE.md semantic index");
+    let digest = infra::DigestBuilder::build(project)?;
+    infra::DigestBuilder::write_to_file(project, &digest)?;
+    tui::print_digest_success(&digest, &project.join("CODEBASE.md"));
 
     println!("  \u{2502}  Step 5/5: Auditing codebase against clean-code rules");
-    let opts = crate::cli::args::AuditArgs::default();
-    match infra::run_audit(&opts.to_domain_options()) {
-        Ok(_) => println!("  \u{2502}  ✔ Step 5 complete"),
-        Err(err) => {
-            println!("  \u{25c7}  ✖ Step 5 failed: {}", err);
-            return Err(err);
-        }
+    let report = infra::run_audit(&domain::AuditOptions::default())?;
+    tui::print_audit_report(&report);
+    if !report.is_clean() {
+        exit(1);
     }
 
-    println!("  \u{25c7}  ✅ Full workflow completed successfully!");
+    println!(
+        "  \u{25c7}  {} {}\n",
+        "\u{2714}".bright_green().bold(),
+        "Full workflow completed.".bright_green().bold()
+    );
+    Ok(())
+}
+
+fn run_full_update_step() -> Result<()> {
+    println!("  \u{2502}  Step 1/5: Updating karakuri binary and embedded rules/skills");
+    let pre_update_exe = std::env::current_exe().ok();
+    let outcome = infra::Updater::run(&domain::UpdateOptions {
+        check_only: false,
+        force: false,
+    })?;
+    tui::print_update_report(&outcome);
+
+    let updated_binary = match outcome {
+        domain::UpdateOutcome::Updated { path, .. } => Some(path),
+        domain::UpdateOutcome::BuiltFromSource { .. } => pre_update_exe,
+        _ => None,
+    };
+
+    if let Some(binary) = updated_binary {
+        let status = std::process::Command::new(binary)
+            .args(["full", "-y"])
+            .env("KARAKURI_SKIP_UPDATE", "1")
+            .status()
+            .map_err(|source| error::KarakuriError::Io {
+                path: std::path::PathBuf::from("karakuri"),
+                source,
+            })?;
+        exit(status.code().unwrap_or(1));
+    }
     Ok(())
 }
 
@@ -237,7 +255,7 @@ fn maybe_daily_update_check() {
         Err(_) => return, // network failure: retry next run
     };
     let latest = tag.trim_start_matches('v').to_string();
-    if latest == current {
+    if !infra::Updater::is_newer_version(&current, &latest) {
         let _ = write_marker(&marker, &today);
         return;
     }

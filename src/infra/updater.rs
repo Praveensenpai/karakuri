@@ -14,12 +14,16 @@ impl Updater {
         asset::latest_tag()
     }
 
+    pub fn is_newer_version(current: &str, latest: &str) -> bool {
+        asset::is_newer_version(current, latest)
+    }
+
     pub fn run(opts: &UpdateOptions) -> Result<UpdateOutcome> {
         let current = env!("CARGO_PKG_VERSION").to_string();
         let tag = asset::latest_tag()?;
         let latest = tag.trim_start_matches('v').to_string();
 
-        if !opts.force && latest == current {
+        if !opts.force && !asset::is_newer_version(&current, &latest) {
             return Ok(UpdateOutcome::UpToDate { current, latest });
         }
         if opts.check_only {

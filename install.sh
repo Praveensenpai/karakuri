@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-#  🌸 からくり (Karakuri) — Bootstrap Launcher
-#  Builds and launches the native aesthetic Karakuri CLI
+#  Karakuri -- Bootstrap Launcher
+#  Builds and launches the native Karakuri CLI
 # ==============================================================================
 
 set -euo pipefail
@@ -11,17 +11,17 @@ REPO_URL="https://github.com/Praveensenpai/karakuri.git"
 
 log_info() {
     if [[ -t 2 ]]; then
-        printf "\033[1;35m🌸\033[0m %s\n" "$*" >&2
+        printf "\033[1;35m[karakuri]\033[0m %s\n" "$*" >&2
     else
-        printf "🌸 %s\n" "$*" >&2
+        printf "[karakuri] %s\n" "$*" >&2
     fi
 }
 
 log_ok() {
     if [[ -t 2 ]]; then
-        printf "\033[1;32m✔\033[0m %s\n" "$*" >&2
+        printf "\033[1;32m[ok]\033[0m %s\n" "$*" >&2
     else
-        printf "✔ %s\n" "$*" >&2
+        printf "[ok] %s\n" "$*" >&2
     fi
 }
 
@@ -47,10 +47,15 @@ main() {
         fi
     fi
 
-    # 2. Query latest release tag from GitHub
+    # 2. Query latest release tag from GitHub API (fallback to web redirect)
     local LATEST_TAG=""
     if command -v curl >/dev/null 2>&1; then
-        LATEST_TAG="$(curl -fsSL -o /dev/null -w "%{url_effective}" "https://github.com/Praveensenpai/karakuri/releases/latest" 2>/dev/null | sed 's|.*/tag/||' || true)"
+        LATEST_TAG="$(curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: karakuri-installer" \
+            "https://api.github.com/repos/Praveensenpai/karakuri/releases/latest" 2>/dev/null \
+            | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1 || true)"
+        if [[ -z "${LATEST_TAG}" ]]; then
+            LATEST_TAG="$(curl -fsSL -o /dev/null -w "%{url_effective}" "https://github.com/Praveensenpai/karakuri/releases/latest" 2>/dev/null | sed 's|.*/tag/||' || true)"
+        fi
     fi
 
     # 3. If installed binary already matches latest release, execute directly

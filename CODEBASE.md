@@ -15,7 +15,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 
 ## 3. Module & Interface Skeleton
 
-### `src/cli/args.rs` (Role: cli, Lines: 263)
+### `src/cli/args.rs` (Role: cli, Lines: 295)
 - **Responsibility**: Core cli logic in src/cli/args.rs
 - **Imports**: use clap :: { Args , Parser , Subcommand } , use std :: path :: PathBuf , use crate :: domain :: { AuditOptions , InstallTarget , InstallationScope , SkillFilter , Stack , UpdateOptions , } 
 - **Types & Enums**:
@@ -42,7 +42,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 
 ### `src/cli.rs` (Role: cli, Lines: 5)
 - **Responsibility**: Core cli logic in src/cli.rs
-- **Imports**: pub use args :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , InstallArgs , SyncArgs , UpdateArgs , } 
+- **Imports**: pub use args :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , FullArgs , InstallArgs , SyncArgs , UpdateArgs , } 
 
 ### `src/domain/agent.rs` (Role: domain, Lines: 18)
 - **Responsibility**: Core domain logic in src/domain/agent.rs
@@ -234,7 +234,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn install (scope : InstallationScope , target : InstallTarget , skills : & [& SkillAsset] ,) -> Result < Vec < InstalledRecord > >
   ```
 
-### `src/infra/rust_analyzer.rs` (Role: infra, Lines: 333)
+### `src/infra/rust_analyzer.rs` (Role: infra, Lines: 399)
 - **Responsibility**: Core infra logic in src/infra/rust_analyzer.rs
 - **Imports**: use std :: path :: Path , use syn :: spanned :: Spanned , use syn :: { Expr , Item , ItemFn , ItemImpl , Stmt } , use crate :: domain :: audit :: { Violation , ViolationKind } , use crate :: domain :: digest :: ModuleDigest , use crate :: domain :: ModuleRole 
 - **Types & Enums**:
@@ -255,7 +255,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn select_skills (filter : & SkillFilter , detected : & StackSet) -> Vec < & 'static SkillAsset >
   ```
 
-### `src/infra/sync_engine.rs` (Role: infra, Lines: 132)
+### `src/infra/sync_engine.rs` (Role: infra, Lines: 198)
 - **Responsibility**: Core infra logic in src/infra/sync_engine.rs
 - **Imports**: use std :: fs , use std :: path :: Path , use crate :: domain :: sync :: { AgentRuntime , SkillSyncRecord , SyncReport , SyncStatus } , use crate :: error :: { KarakuriError , Result } 
 - **Types & Enums**:
@@ -267,12 +267,13 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn run () -> Result < SyncReport >
   ```
 
-### `src/infra/updater/asset.rs` (Role: infra, Lines: 152)
+### `src/infra/updater/asset.rs` (Role: infra, Lines: 223)
 - **Responsibility**: Core infra logic in src/infra/updater/asset.rs
 - **Imports**: use std :: io :: Read , use sha2 :: { Digest , Sha256 } , use crate :: error :: { KarakuriError , Result } 
 - **Public Functions & Signatures**:
   ```rust
   fn latest_tag () -> Result < String >
+  fn is_newer_version (current : & str , latest : & str) -> bool
   fn asset_name () -> Result < String >
   fn download (tag : & str , asset : & str) -> Result < Vec < u8 > >
   fn verify (tag : & str , asset : & str , archive : & [u8]) -> Result < () >
@@ -297,7 +298,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn sync_secondaries (primary : & Path)
   ```
 
-### `src/infra/updater.rs` (Role: infra, Lines: 99)
+### `src/infra/updater.rs` (Role: infra, Lines: 103)
 - **Responsibility**: Core infra logic in src/infra/updater.rs
 - **Imports**: use crate :: domain :: { UpdateOptions , UpdateOutcome } , use crate :: error :: { KarakuriError , Result } , use replace :: replace_binary 
 - **Types & Enums**:
@@ -307,6 +308,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Public Functions & Signatures**:
   ```rust
   fn latest_tag () -> Result < String >
+  fn is_newer_version (current : & str , latest : & str) -> bool
   fn run (opts : & UpdateOptions) -> Result < UpdateOutcome >
   ```
 
@@ -314,9 +316,9 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Responsibility**: Core infra logic in src/infra.rs
 - **Imports**: pub use auditor :: run_audit , pub use digest_builder :: DigestBuilder , pub use ensure :: { ensure , EnsureReport } , pub use installer :: install , pub use selector :: select_skills , pub use sync_engine :: SyncEngine , pub use updater :: Updater 
 
-### `src/main.rs` (Role: general, Lines: 291)
+### `src/main.rs` (Role: general, Lines: 309)
 - **Responsibility**: Core general logic in src/main.rs
-- **Imports**: use clap :: Parser , use colored :: Colorize , use std :: path :: Path , use std :: process :: exit , use crate :: cli :: args :: FullArgs , use cli :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , InstallArgs , SyncArgs , UpdateArgs } , use domain :: InstallationScope , use error :: Result 
+- **Imports**: use clap :: Parser , use colored :: Colorize , use std :: path :: Path , use std :: process :: exit , use cli :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , FullArgs , InstallArgs , SyncArgs , UpdateArgs , } , use domain :: { InstallTarget , InstallationScope } , use error :: Result 
 
 ### `src/tui/banner.rs` (Role: tui, Lines: 67)
 - **Responsibility**: Core tui logic in src/tui/banner.rs

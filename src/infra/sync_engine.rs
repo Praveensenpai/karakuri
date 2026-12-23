@@ -91,18 +91,55 @@ fn sync_single_skill(
         return Ok(SyncStatus::Created);
     }
 
-    let src_file = src.join("SKILL.md");
-    let dst_file = dst.join("SKILL.md");
-    if src_file.exists() && dst_file.exists() {
-        let src_bytes = fs::read(&src_file).unwrap_or_default();
-        let dst_bytes = fs::read(&dst_file).unwrap_or_default();
-        if src_bytes != dst_bytes {
-            copy_dir_recursive(&src, &dst)?;
-            return Ok(SyncStatus::Updated);
-        }
+    if !dirs_equal(&src, &dst)? {
+        copy_dir_recursive(&src, &dst)?;
+        return Ok(SyncStatus::Updated);
     }
 
     Ok(SyncStatus::UpToDate)
+}
+
+fn dirs_equal(src: &Path, dst: &Path) -> Result<bool> {
+    let mut src_files = Vec::new();
+    let mut dst_files = Vec::new();
+    collect_files(src, src, &mut src_files)?;
+    collect_files(dst, dst, &mut dst_files)?;
+    src_files.sort();
+    dst_files.sort();
+
+    if src_files != dst_files {
+        return Ok(false);
+    }
+    for rel in src_files {
+        let a = fs::read(src.join(&rel)).map_err(|source| KarakuriError::Io {
+            path: src.join(&rel),
+            source,
+        })?;
+        let b = fs::read(dst.join(&rel)).map_err(|source| KarakuriError::Io {
+            path: dst.join(&rel),
+            source,
+        })?;
+        if a != b {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn collect_files(root: &Path, current: &Path, out: &mut Vec<std::path::PathBuf>) -> Result<()> {
+    let entries = fs::read_dir(current).map_err(|source| KarakuriError::Io {
+        path: current.to_path_buf(),
+        source,
+    })?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_files(root, &path, out)?;
+        } else if let Ok(rel) = path.strip_prefix(root) {
+            out.push(rel.to_path_buf());
+        }
+    }
+    Ok(())
 }
 
 fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
@@ -129,4 +166,33 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sync_detects_sibling_file_changes() {
+        let base = std::env::temp_dir().join(format!("kara-sync-{}", std::process::id()));
+        let master = base.join("master");
+        let target = base.join("target");
+        let skill_src = master.join("demo");
+        let skill_dst = target.join("demo");
+        fs::create_dir_all(&skill_src).expect("create src");
+        fs::create_dir_all(&skill_dst).expect("create dst");
+        fs::write(skill_src.join("SKILL.md"), b"same").expect("write src skill");
+        fs::write(skill_dst.join("SKILL.md"), b"same").expect("write dst skill");
+        fs::write(skill_src.join("helper.txt"), b"v2").expect("write src helper");
+        fs::write(skill_dst.join("helper.txt"), b"v1").expect("write dst helper");
+
+        let status = sync_single_skill(&master, &target, "demo").expect("sync skill");
+        assert!(matches!(status, SyncStatus::Updated));
+        assert_eq!(
+            fs::read(skill_dst.join("helper.txt")).expect("read synced helper"),
+            b"v2"
+        );
+
+        let _ = fs::remove_dir_all(&base);
+    }
 }

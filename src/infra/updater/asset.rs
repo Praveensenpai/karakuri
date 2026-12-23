@@ -11,6 +11,10 @@ pub fn latest_tag() -> Result<String> {
     let url = format!("{REPO_API}/releases/latest");
     let body = ureq::get(&url)
         .set("Accept", "application/vnd.github+json")
+        .set(
+            "User-Agent",
+            concat!("karakuri/", env!("CARGO_PKG_VERSION")),
+        )
         .call()
         .map_err(|e| KarakuriError::Network {
             url: url.clone(),
@@ -28,14 +32,65 @@ pub fn latest_tag() -> Result<String> {
     })
 }
 
+/// Returns true only when `latest` is strictly greater than `current`
+/// according to `major.minor.patch` numeric semver ordering.
+pub fn is_newer_version(current: &str, latest: &str) -> bool {
+    match (parse_semver(current), parse_semver(latest)) {
+        (Some(cur), Some(lat)) => lat > cur,
+        _ => false,
+    }
+}
+
+fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
+    let core = raw.trim().trim_start_matches('v').split('-').next()?;
+    let mut parts = core.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next().unwrap_or("0").parse().ok()?;
+    let patch = parts.next().unwrap_or("0").parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((major, minor, patch))
+}
+
 /// Extracts `tag_name` from a GitHub release JSON payload without a JSON
 /// dependency. Returns `None` when the field is missing or empty.
 fn parse_tag_name(json: &str) -> Option<String> {
-    let rest = json.split("\"tag_name\"").nth(1)?;
-    let rest = rest.trim_start().strip_prefix(':')?.trim_start();
-    let rest = rest.strip_prefix('"')?;
-    let tag = &rest[..rest.find('"')?];
-    (!tag.is_empty()).then(|| tag.to_string())
+    let mut rest = json;
+    while let Some(pos) = rest.find("\"tag_name\"") {
+        let after_key = rest[pos + "\"tag_name\"".len()..].trim_start();
+        if let Some(after_colon) = after_key.strip_prefix(':') {
+            let after_ws = after_colon.trim_start();
+            if let Some(tag) = parse_json_string(after_ws) {
+                return (!tag.is_empty()).then_some(tag);
+            }
+            return None;
+        }
+        rest = after_key;
+    }
+    None
+}
+
+fn parse_json_string(input: &str) -> Option<String> {
+    let chars = input.strip_prefix('"')?;
+    let mut out = String::new();
+    let mut escaped = false;
+    for ch in chars.chars() {
+        if escaped {
+            out.push(ch);
+            escaped = false;
+            continue;
+        }
+        if ch == '\\' {
+            escaped = true;
+            continue;
+        }
+        if ch == '"' {
+            return Some(out);
+        }
+        out.push(ch);
+    }
+    None
 }
 
 pub fn asset_name() -> Result<String> {
@@ -127,6 +182,22 @@ mod tests {
     fn test_parse_tag_name_rejects_missing_or_empty() {
         assert_eq!(parse_tag_name(r#"{"name":"v1.0.0"}"#), None);
         assert_eq!(parse_tag_name(r#"{"tag_name":""}"#), None);
+    }
+
+    #[test]
+    fn test_parse_tag_name_skips_non_key_mentions() {
+        let json = r#"{"body":"mentions \"tag_name\"","tag_name":"v0.9.0"}"#;
+        assert_eq!(parse_tag_name(json).as_deref(), Some("v0.9.0"));
+    }
+
+    #[test]
+    fn test_is_newer_version_compares_semver() {
+        assert!(is_newer_version("0.8.10", "0.8.11"));
+        assert!(is_newer_version("v0.8.10", "v0.9.0"));
+        assert!(is_newer_version("0.9.9", "1.0.0"));
+        assert!(!is_newer_version("0.8.11", "0.8.11"));
+        assert!(!is_newer_version("0.8.11", "0.8.10"));
+        assert!(!is_newer_version("0.8.11", "invalid"));
     }
 
     #[test]
