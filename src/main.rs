@@ -9,8 +9,8 @@ mod error;
 mod infra;
 mod tui;
 
-use cli::{AuditArgs, Cli, Command, DigestArgs, EnsureArgs, InstallArgs, SyncArgs, UpdateArgs};
 use crate::cli::args::FullArgs;
+use cli::{AuditArgs, Cli, Command, DigestArgs, EnsureArgs, InstallArgs, SyncArgs, UpdateArgs};
 use domain::InstallationScope;
 use error::Result;
 
@@ -158,7 +158,10 @@ fn handle_update(args: UpdateArgs) -> Result<()> {
 fn handle_full(_args: FullArgs) -> Result<()> {
     println!("  \u{25c7}  Running full karakuri workflow...");
     println!("  \u{2502}  Step 1/5: Updating karakuri binary and embedded rules/skills");
-    match infra::Updater::run(&domain::UpdateOptions { check_only: false, force: false }) {
+    match infra::Updater::run(&domain::UpdateOptions {
+        check_only: false,
+        force: false,
+    }) {
         Ok(_) => println!("  \u{2502}  ✔ Step 1 complete"),
         Err(err) => {
             println!("  \u{25c7}  ✖ Step 1 failed: {}", err);
