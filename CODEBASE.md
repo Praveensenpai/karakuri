@@ -15,7 +15,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 
 ## 3. Module & Interface Skeleton
 
-### `src/cli/args.rs` (Role: cli, Lines: 253)
+### `src/cli/args.rs` (Role: cli, Lines: 263)
 - **Responsibility**: Core cli logic in src/cli/args.rs
 - **Imports**: use clap :: { Args , Parser , Subcommand } , use std :: path :: PathBuf , use crate :: domain :: { AuditOptions , InstallTarget , InstallationScope , SkillFilter , Stack , UpdateOptions , } 
 - **Types & Enums**:
@@ -28,6 +28,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   pub struct SyncArgs
   pub struct UpdateArgs
   pub struct EnsureArgs
+  pub struct FullArgs
   ```
 - **Public Functions & Signatures**:
   ```rust
@@ -313,9 +314,9 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Responsibility**: Core infra logic in src/infra.rs
 - **Imports**: pub use auditor :: run_audit , pub use digest_builder :: DigestBuilder , pub use ensure :: { ensure , EnsureReport } , pub use installer :: install , pub use selector :: select_skills , pub use sync_engine :: SyncEngine , pub use updater :: Updater 
 
-### `src/main.rs` (Role: general, Lines: 229)
+### `src/main.rs` (Role: general, Lines: 288)
 - **Responsibility**: Core general logic in src/main.rs
-- **Imports**: use clap :: Parser , use colored :: Colorize , use std :: path :: Path , use std :: process :: exit , use cli :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , InstallArgs , SyncArgs , UpdateArgs } , use domain :: InstallationScope , use error :: Result 
+- **Imports**: use clap :: Parser , use colored :: Colorize , use std :: path :: Path , use std :: process :: exit , use cli :: { AuditArgs , Cli , Command , DigestArgs , EnsureArgs , InstallArgs , SyncArgs , UpdateArgs } , use crate :: cli :: args :: FullArgs , use domain :: InstallationScope , use error :: Result 
 
 ### `src/tui/banner.rs` (Role: tui, Lines: 67)
 - **Responsibility**: Core tui logic in src/tui/banner.rs

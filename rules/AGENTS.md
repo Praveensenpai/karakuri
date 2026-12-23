@@ -1,5 +1,18 @@
 # Project Rules & Guidelines
 
+## 0. Before Starting Work (Mandatory Sequence)
+Before planning, coding, or making any changes to this project, **always** run the following five steps in order. This ensures rules, skills, and the CODEBASE.md semantic index are current:
+
+1. **`karakuri update`** — Update the karakuri binary and embedded rules/skills.
+2. **`karakuri ensure .`** — Install or refresh the generic guardrails and stack-matching skills (Rust, Python, Mobile, Shell) for this project.
+3. **`karakuri install --project --all`** — Install rules AND all modular skills into the project.
+4. **`karakuri digest .`** — Generate/update the main `CODEBASE.md` semantic index (module listings, functions, types, build/test/lint commands).
+5. **`karakuri audit .`** — Audit the codebase against clean-code rules & documentation standards.
+
+> **Execute all 5 steps in one command**: `karakuri full` (or `karakuri full --yes` to skip confirmation prompts). This runs the steps sequentially and stops immediately if any step fails.
+
+---
+
 ## 1. Explicit Approval Protocol (Mandatory)
 Never edit any code files or execute destructive modifications without first explaining:
 1. **WHY**: The specific rationale and root cause for the proposed change.
