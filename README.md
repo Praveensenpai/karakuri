@@ -24,7 +24,7 @@
 | | Feature | What it does |
 | :---: | :--- | :--- |
 | <img src="https://api.iconify.design/lucide/shield-check.svg?color=%23a6e3a1" width="16" height="16" /> | **Code Audit** | Checks file length, function size, nesting depth, and warnings in seconds. |
-| <img src="https://api.iconify.design/lucide/file-text.svg?color=%2389b4fa" width="16" height="16" /> | **Auto Index** | Generates and updates `CODEBASE.md` so AI tools understand your project in one read. |
+| <img src="https://api.iconify.design/lucide/file-text.svg?color=%2389b4fa" width="16" height="16" /> | **Auto Index** | Generates and updates `CODEBASE.md` for Rust, Kotlin, Java, and TypeScript/JS projects. |
 | <img src="https://api.iconify.design/lucide/layers.svg?color=%23f9e2af" width="16" height="16" /> | **Stack Detection** | Installs only the skills that match your project's language and tools. |
 | <img src="https://api.iconify.design/lucide/refresh-cw.svg?color=%2394e2d5" width="16" height="16" /> | **Multi-Agent Sync** | Keeps skills identical across Antigravity, OpenCode, Claude, and Codex. |
 | <img src="https://api.iconify.design/lucide/download.svg?color=%23cba6f7" width="16" height="16" /> | **Self-Updating** | Updates to the latest release in one command with checksum verification. |
