@@ -133,8 +133,17 @@ fn render_single_module(m: &ModuleDigest, out: &mut String) {
         out.push_str(&format!("- **Imports**: {}\n", m.imports.join(", ")));
     }
 
+    let lang = match m.relative_path.extension().and_then(|e| e.to_str()) {
+        Some("rs") => "rust",
+        Some("kt" | "kts") => "kotlin",
+        Some("java") => "java",
+        Some("ts" | "tsx") => "ts",
+        Some("js" | "jsx") => "js",
+        _ => "text",
+    };
+
     if !m.types.is_empty() {
-        out.push_str("- **Types & Enums**:\n  ```rust\n");
+        out.push_str(&format!("- **Types & Enums**:\n  ```{lang}\n"));
         for t in &m.types {
             out.push_str(&format!("  {}\n", t));
         }
@@ -142,7 +151,9 @@ fn render_single_module(m: &ModuleDigest, out: &mut String) {
     }
 
     if !m.functions.is_empty() {
-        out.push_str("- **Public Functions & Signatures**:\n  ```rust\n");
+        out.push_str(&format!(
+            "- **Public Functions & Signatures**:\n  ```{lang}\n"
+        ));
         for f in &m.functions {
             out.push_str(&format!("  {}\n", f));
         }

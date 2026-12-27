@@ -4,6 +4,7 @@ pub mod digest_builder;
 pub mod embedded;
 pub mod ensure;
 pub mod installer;
+pub mod polyglot_analyzer;
 pub mod rust_analyzer;
 pub mod selector;
 pub mod sync_engine;

@@ -84,7 +84,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn includes_skills (& self) -> bool
   ```
 
-### `src/domain/digest.rs` (Role: domain, Lines: 152)
+### `src/domain/digest.rs` (Role: domain, Lines: 163)
 - **Responsibility**: Core domain logic in src/domain/digest.rs
 - **Imports**: use std :: path :: PathBuf 
 - **Types & Enums**:
@@ -188,9 +188,9 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn detect (dir : & Path) -> StackSet
   ```
 
-### `src/infra/digest_builder.rs` (Role: infra, Lines: 112)
+### `src/infra/digest_builder.rs` (Role: infra, Lines: 159)
 - **Responsibility**: Core infra logic in src/infra/digest_builder.rs
-- **Imports**: use std :: fs , use std :: path :: Path , use walkdir :: WalkDir , use crate :: domain :: digest :: { CodebaseDigest , ModuleDigest } , use crate :: error :: { KarakuriError , Result } , use crate :: infra :: rust_analyzer :: RustAnalyzer 
+- **Imports**: use std :: fs , use std :: path :: Path , use walkdir :: { DirEntry , WalkDir } , use crate :: domain :: digest :: { CodebaseDigest , ModuleDigest } , use crate :: error :: { KarakuriError , Result } , use crate :: infra :: polyglot_analyzer :: PolyglotAnalyzer , use crate :: infra :: rust_analyzer :: RustAnalyzer 
 - **Types & Enums**:
   ```rust
   pub struct DigestBuilder
@@ -232,6 +232,18 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Public Functions & Signatures**:
   ```rust
   fn install (scope : InstallationScope , target : InstallTarget , skills : & [& SkillAsset] ,) -> Result < Vec < InstalledRecord > >
+  ```
+
+### `src/infra/polyglot_analyzer.rs` (Role: infra, Lines: 216)
+- **Responsibility**: Core infra logic in src/infra/polyglot_analyzer.rs
+- **Imports**: use std :: path :: Path , use crate :: domain :: digest :: ModuleDigest , use crate :: domain :: ModuleRole 
+- **Types & Enums**:
+  ```rust
+  pub struct PolyglotAnalyzer
+  ```
+- **Public Functions & Signatures**:
+  ```rust
+  fn extract_digest (path : & Path , content : & str , ext : & str) -> ModuleDigest
   ```
 
 ### `src/infra/rust_analyzer.rs` (Role: infra, Lines: 399)
@@ -312,7 +324,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn run (opts : & UpdateOptions) -> Result < UpdateOutcome >
   ```
 
-### `src/infra.rs` (Role: infra, Lines: 18)
+### `src/infra.rs` (Role: infra, Lines: 19)
 - **Responsibility**: Core infra logic in src/infra.rs
 - **Imports**: pub use auditor :: run_audit , pub use digest_builder :: DigestBuilder , pub use ensure :: { ensure , EnsureReport } , pub use installer :: install , pub use selector :: select_skills , pub use sync_engine :: SyncEngine , pub use updater :: Updater 
 
