@@ -188,7 +188,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn detect (dir : & Path) -> StackSet
   ```
 
-### `src/infra/digest_builder.rs` (Role: infra, Lines: 159)
+### `src/infra/digest_builder.rs` (Role: infra, Lines: 163)
 - **Responsibility**: Core infra logic in src/infra/digest_builder.rs
 - **Imports**: use std :: fs , use std :: path :: Path , use walkdir :: { DirEntry , WalkDir } , use crate :: domain :: digest :: { CodebaseDigest , ModuleDigest } , use crate :: error :: { KarakuriError , Result } , use crate :: infra :: polyglot_analyzer :: PolyglotAnalyzer , use crate :: infra :: rust_analyzer :: RustAnalyzer 
 - **Types & Enums**:

@@ -45,7 +45,11 @@ fn detect_commands(dir: &Path) -> (String, String, String, String) {
             "cargo clippy --all-targets -- -D warnings && cargo fmt --check".to_string(),
         );
     }
-    if dir.join("build.gradle.kts").exists() || dir.join("settings.gradle.kts").exists() {
+    if dir.join("build.gradle.kts").exists()
+        || dir.join("settings.gradle.kts").exists()
+        || dir.join("build.gradle").exists()
+        || dir.join("settings.gradle").exists()
+    {
         return (
             "Kotlin / Android (Gradle)".to_string(),
             "./gradlew :app:compileDebugKotlin --no-daemon".to_string(),
