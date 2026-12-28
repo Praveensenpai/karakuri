@@ -78,7 +78,7 @@ karakuri full --yes
 
 ## <img src="https://api.iconify.design/lucide/book-open.svg?color=%23cba6f7" width="18" height="18" align="absmiddle" /> Skill Catalog
 
-Karakuri ships **23** embedded skills across generic, language, mobile, shell, and UI workflows:
+Karakuri ships **22** embedded skills across generic, language, mobile, shell, and UI workflows:
 
 | Skill | Scope | Purpose |
 | :--- | :--- | :--- |
@@ -91,7 +91,6 @@ Karakuri ships **23** embedded skills across generic, language, mobile, shell, a
 | [`opendesignmd`](skills/web-dev/opendesignmd/SKILL.md) | `generic` | Recommends and pins an `opendesignmd.com` design system before UI work. |
 | [`unslop`](skills/writing/unslop/SKILL.md) | `generic` | Keeps prose direct and free of AI filler and decorative emojis. |
 | [`rust-clean-code`](skills/build-tooling/rust-clean-code/SKILL.md) | `rust` | Enforces Rust size limits, zero warning suppressions, and modular layout. |
-| [`rbuild`](skills/build-tooling/rbuild/SKILL.md) | `rust` | Offloads Rust checks, tests, and builds to GitHub Codespaces. |
 | [`python-clean-code`](skills/build-tooling/python-clean-code/SKILL.md) | `python` | Enforces `uv`, modern type hints, `ruff`, and `mypy`. |
 | [`rust-style-python`](skills/build-tooling/rust-style-python/SKILL.md) | `python` | Enforces typed `Result` error handling and boundary-only `try/except`. |
 | [`compose-clean-code`](skills/mobile-dev/compose-clean-code/SKILL.md) | `mobile` | Enforces Jetpack Compose state separation, Material 3, and limits. |
