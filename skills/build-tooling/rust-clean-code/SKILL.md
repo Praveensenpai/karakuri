@@ -115,3 +115,41 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test --all-targets
 ```
+
+---
+
+## 7. Build Time, Binary Size & CI Efficiency
+
+Measure before tuning (`readelf -SW <binary>` for section sizes, `du -sh target/debug/*` for dev disk usage, `cargo tree -e features` for dependency features). Apply these defaults without sacrificing required app features:
+
+1. **Release Profile (`Cargo.toml`)**:
+   - Default release builds already omit `.debug_*` sections; `.symtab`/`.strtab` and unwind tables drive extra size.
+   - Use `strip = "symbols"` to drop symbol tables (note: release crash traces show addresses; debug builds keep full symbols and line numbers).
+   - Use `panic = "abort"` when the binary does not rely on `catch_unwind` (removes unwind tables).
+   - Use `lto = "thin"` for smaller/faster binaries with lower compile-time cost than `lto = "fat"`.
+   - Use `opt-level = "s"` for GUI/CLI wrappers around external tools (keep `opt-level = 3` for CPU-bound Rust workloads).
+   ```toml
+   [profile.release]
+   strip = "symbols"
+   panic = "abort"
+   lto = "thin"
+   opt-level = "s"
+   ```
+2. **Dev Profile (`Cargo.toml`)**:
+   - Keep readable file/line backtraces for the workspace crate while dropping heavy debug info from third-party dependencies (shrinks `target/debug` substantially and speeds up linking):
+   ```toml
+   [profile.dev]
+   debug = "line-tables-only"
+
+   [profile.dev.package."*"]
+   debug = 0
+   ```
+   - Run `cargo clean --profile dev` once after changing `[profile.dev]` to reclaim stale artifacts.
+3. **Trim Unused Default Crate Features**:
+   - Switch heavy dependencies (especially GUI toolkits) to `default-features = false` and list only what is actually used.
+   - Verify usage in source/UI files before removing any feature (keep needed capabilities such as `accessibility` or software rendering fallbacks; respect required version marker features like Slint's `compat-1-18`).
+4. **Fast Linking (`mold`)**:
+   - On Linux `x86_64-unknown-linux-gnu`, configure `mold` in `.cargo/config.toml` (`rustflags = ["-C", "link-arg=-fuse-ld=mold"]`) and install `mold` in Linux CI/release workflows while removing unused system `-dev` headers.
+5. **CI Queue & Cache Hygiene**:
+   - Add `paths-ignore: ['**.md', 'assets/**', 'LICENSE']` to `ci.yml` so docs/screenshot commits do not consume runner minutes or starve release jobs.
+   - On macOS releases, build multiple architectures inside one `macos-latest` job (avoiding parallel macOS runner queue timeouts) and use a dedicated `publish` job (`actions/upload-artifact` + `actions/download-artifact` + `gh-release`) to prevent race conditions.
