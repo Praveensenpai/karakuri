@@ -11,6 +11,16 @@ const PYTHON_MARKERS: &[&str] = &[
     "setup.py",
     "Pipfile",
 ];
+const CPP_MARKERS: &[&str] = &[
+    "CMakeLists.txt",
+    "CMakePresets.json",
+    "meson.build",
+    "xmake.lua",
+    "conanfile.txt",
+    "conanfile.py",
+    "vcpkg.json",
+];
+const CPP_EXTENSIONS: &[&str] = &["cpp", "cc", "cxx", "hpp", "hh", "hxx"];
 const MOBILE_MARKERS: &[&str] = &[
     "build.gradle.kts",
     "build.gradle",
@@ -32,6 +42,9 @@ pub fn detect(dir: &Path) -> StackSet {
     }
     if has_any(dir, PYTHON_MARKERS) || has_extension(dir, "py") {
         set.insert(Stack::Python);
+    }
+    if has_any(dir, CPP_MARKERS) || CPP_EXTENSIONS.iter().any(|ext| has_extension(dir, ext)) {
+        set.insert(Stack::Cpp);
     }
     if has_any(dir, MOBILE_MARKERS) || has_extension(dir, "kt") {
         set.insert(Stack::Mobile);
@@ -123,11 +136,25 @@ mod tests {
     }
 
     #[test]
+    fn detects_cpp_from_cmake_or_source_file() {
+        let cmake_dir = TempDir::new();
+        cmake_dir.touch("CMakeLists.txt");
+        let stacks = detect(&cmake_dir.path);
+        assert!(stacks.contains(Stack::Cpp));
+        assert!(stacks.contains(Stack::Generic));
+
+        let src_dir = TempDir::new();
+        src_dir.touch("main.cpp");
+        assert!(detect(&src_dir.path).contains(Stack::Cpp));
+    }
+
+    #[test]
     fn empty_directory_is_generic_only() {
         let dir = TempDir::new();
         let stacks = detect(&dir.path);
         assert!(stacks.contains(Stack::Generic));
         assert!(!stacks.contains(Stack::Rust));
         assert!(!stacks.contains(Stack::Python));
+        assert!(!stacks.contains(Stack::Cpp));
     }
 }

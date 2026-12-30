@@ -89,7 +89,7 @@ karakuri install --project --rules -y
 # Install rules and all modular skills into current project
 karakuri install --project --all -y
 
-# Stack-aware: install generic + only matching language skills (rust, python, mobile, shell)
+# Stack-aware: install generic + only matching language skills (rust, python, cpp, mobile, shell)
 karakuri install --project --auto -y
 
 # Stack-aware with an explicit override
@@ -119,6 +119,7 @@ karakuri ensure /path/to/project
 | :--- | :--- |
 | **Rust** | `Cargo.toml` or a top-level `*.rs` file |
 | **Python** | `pyproject.toml`, `requirements.txt`, `uv.lock`, `setup.py`, `Pipfile`, or a top-level `*.py` file |
+| **C++** | `CMakeLists.txt`, `CMakePresets.json`, `meson.build`, `xmake.lua`, `conanfile.txt`, `conanfile.py`, `vcpkg.json`, or a top-level `*.cpp`/`*.cc`/`*.cxx`/`*.hpp`/`*.hh`/`*.hxx` file |
 | **Mobile** | `build.gradle(.kts)`, `settings.gradle.kts`, `AndroidManifest.xml`, or a top-level `*.kt` file |
 | **Shell** | `Makefile`, `makefile`, or a top-level `*.sh` file |
 
@@ -129,6 +130,7 @@ karakuri ensure /path/to/project
 | **Generic** (always) | `aesthetic-readme-craft`, `git-release-craft`, `git-repo-craft`, `codebase-digest`, `systematic-code-verification`, `karakuri`, `unslop`, `opendesignmd` |
 | **Rust** | `rust-clean-code` |
 | **Python** | `python-clean-code`, `rust-style-python` |
+| **C++** | `cpp-clean-code` |
 | **Mobile** | `compose-clean-code`, `android-app-testing` |
 | **Shell** | `bash-clean-code` |
 | **Optional** (never auto-selected) | `tayori`, `kuroko`, `telegram-bot`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`, `xerj` |

@@ -3,7 +3,9 @@ use std::path::Path;
 use walkdir::{DirEntry, WalkDir};
 
 use crate::domain::digest::{CodebaseDigest, ModuleDigest};
+use crate::domain::Stack;
 use crate::error::{KarakuriError, Result};
+use crate::infra::detector;
 use crate::infra::polyglot_analyzer::PolyglotAnalyzer;
 use crate::infra::rust_analyzer::RustAnalyzer;
 
@@ -45,6 +47,30 @@ fn detect_commands(dir: &Path) -> (String, String, String, String) {
             "cargo clippy --all-targets -- -D warnings && cargo fmt --check".to_string(),
         );
     }
+    if dir.join("CMakeLists.txt").exists() {
+        return (
+            "C++ (CMake)".to_string(),
+            "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build".to_string(),
+            "ctest --test-dir build --output-on-failure".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        );
+    }
+    if dir.join("meson.build").exists() {
+        return (
+            "C++ (Meson)".to_string(),
+            "meson setup build --buildtype=release && meson compile -C build".to_string(),
+            "meson test -C build --print-errorlogs".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        );
+    }
+    if dir.join("xmake.lua").exists() {
+        return (
+            "C++ (xmake)".to_string(),
+            "xmake build".to_string(),
+            "xmake test".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        );
+    }
     if dir.join("build.gradle.kts").exists()
         || dir.join("settings.gradle.kts").exists()
         || dir.join("build.gradle").exists()
@@ -71,6 +97,14 @@ fn detect_commands(dir: &Path) -> (String, String, String, String) {
             "uv sync".to_string(),
             "uv run pytest".to_string(),
             "uv run ruff check && uv run ruff format --check".to_string(),
+        );
+    }
+    if detector::detect(dir).contains(Stack::Cpp) {
+        return (
+            "C++20/23".to_string(),
+            "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build".to_string(),
+            "ctest --test-dir build --output-on-failure".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
         );
     }
     (
@@ -150,9 +184,8 @@ fn collect_modules(dir: &Path) -> Result<Vec<ModuleDigest>> {
         let relative = path.strip_prefix(dir).unwrap_or(path);
         let digest = match ext {
             "rs" => RustAnalyzer::extract_digest(relative, &content),
-            "kt" | "kts" | "java" | "ts" | "tsx" | "js" | "jsx" => {
-                PolyglotAnalyzer::extract_digest(relative, &content, ext)
-            }
+            "kt" | "kts" | "java" | "ts" | "tsx" | "js" | "jsx" | "cpp" | "cc" | "cxx" | "hpp"
+            | "hh" | "hxx" | "h" => PolyglotAnalyzer::extract_digest(relative, &content, ext),
             _ => continue,
         };
         modules.push(digest);
@@ -160,4 +193,55 @@ fn collect_modules(dir: &Path) -> Result<Vec<ModuleDigest>> {
 
     modules.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
     Ok(modules)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+    struct TempDir {
+        path: std::path::PathBuf,
+    }
+
+    impl TempDir {
+        fn new() -> Self {
+            let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path =
+                std::env::temp_dir().join(format!("karakuri-digest-{}-{}", std::process::id(), n));
+            fs::create_dir_all(&path).expect("create temp dir");
+            Self { path }
+        }
+
+        fn touch(&self, name: &str) {
+            fs::write(self.path.join(name), "").expect("write marker");
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+
+    #[test]
+    fn detects_cmake_and_meson_cpp_projects() {
+        let cmake_dir = TempDir::new();
+        cmake_dir.touch("CMakeLists.txt");
+        let (lang, build, test, lint) = detect_commands(&cmake_dir.path);
+        assert_eq!(lang, "C++ (CMake)");
+        assert!(build.contains("cmake"));
+        assert!(test.contains("ctest"));
+        assert!(lint.contains("clang-tidy"));
+
+        let meson_dir = TempDir::new();
+        meson_dir.touch("meson.build");
+        assert_eq!(detect_commands(&meson_dir.path).0, "C++ (Meson)");
+
+        let src_dir = TempDir::new();
+        src_dir.touch("main.cpp");
+        assert_eq!(detect_commands(&src_dir.path).0, "C++20/23");
+    }
 }

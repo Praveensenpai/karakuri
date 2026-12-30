@@ -41,7 +41,7 @@ pub struct Cli {
     #[arg(long)]
     pub auto: bool,
 
-    /// Explicit stacks to install for (comma-separated: rust, python, mobile, shell)
+    /// Explicit stacks to install for (comma-separated: rust, python, cpp, mobile, shell)
     #[arg(long, value_name = "STACKS")]
     pub stack: Option<String>,
 
@@ -94,7 +94,7 @@ pub struct InstallArgs {
     #[arg(long)]
     pub auto: bool,
 
-    /// Explicit stacks to install for (comma-separated: rust, python, mobile, shell)
+    /// Explicit stacks to install for (comma-separated: rust, python, cpp, mobile, shell)
     #[arg(long, value_name = "STACKS")]
     pub stack: Option<String>,
 

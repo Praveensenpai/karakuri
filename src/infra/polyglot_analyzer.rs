@@ -3,7 +3,7 @@ use std::path::Path;
 use crate::domain::digest::ModuleDigest;
 use crate::domain::ModuleRole;
 
-/// Lightweight line-based symbol extractor for Kotlin, Java, TypeScript, and JavaScript.
+/// Lightweight line-based symbol extractor for Kotlin, Java, TypeScript, JavaScript, and C++.
 pub struct PolyglotAnalyzer;
 
 impl PolyglotAnalyzer {
@@ -26,6 +26,9 @@ impl PolyglotAnalyzer {
                 "java" => scan_java_line(line, &mut types, &mut functions, &mut imports),
                 "ts" | "tsx" | "js" | "jsx" => {
                     scan_ts_line(line, &mut types, &mut functions, &mut imports)
+                }
+                "cpp" | "cc" | "cxx" | "hpp" | "hh" | "hxx" | "h" => {
+                    scan_cpp_line(line, &mut types, &mut functions, &mut imports)
                 }
                 _ => {}
             }
@@ -149,6 +152,50 @@ fn scan_ts_line(
     }
 }
 
+fn scan_cpp_line(
+    line: &str,
+    types: &mut Vec<String>,
+    functions: &mut Vec<String>,
+    imports: &mut Vec<String>,
+) {
+    if line.starts_with("#include ") {
+        imports.push(line.to_string());
+        return;
+    }
+    if line.starts_with('#') || line.starts_with("using ") || line.starts_with("return ") {
+        return;
+    }
+    let body = strip_modifiers(
+        line,
+        &[
+            "inline",
+            "static",
+            "virtual",
+            "explicit",
+            "constexpr",
+            "consteval",
+            "extern",
+            "friend",
+        ],
+    );
+    if is_prefixed_word(body, &["class", "struct", "enum"]) && !line.ends_with(';') {
+        types.push(clean_header(line));
+        return;
+    }
+    if is_cpp_control_flow(body) || !body.contains('(') || !body.contains(')') {
+        return;
+    }
+    if line.ends_with('{') || (line.ends_with("const") && !line.ends_with(';')) {
+        functions.push(clean_header(line));
+    }
+}
+
+fn is_cpp_control_flow(line: &str) -> bool {
+    ["if", "for", "while", "switch", "catch", "else", "namespace"]
+        .iter()
+        .any(|kw| line.starts_with(kw) && line[kw.len()..].starts_with([' ', '(']))
+}
+
 fn is_prefixed_word(line: &str, keywords: &[&str]) -> bool {
     keywords
         .iter()
@@ -212,5 +259,28 @@ internal object AppSearchMatcher {
         assert_eq!(jd.imports.len(), 1);
         assert_eq!(jd.types, vec!["public class Runner"]);
         assert_eq!(jd.functions, vec!["public void run(String[] args)"]);
+    }
+
+    #[test]
+    fn extracts_cpp_symbols() {
+        let cpp = r#"
+#include <string_view>
+class Engine {
+public:
+    constexpr int run(std::string_view input) const {
+        if (input.empty()) {
+            return 0;
+        }
+        return 1;
+    }
+};
+"#;
+        let cd = PolyglotAnalyzer::extract_digest(Path::new("src/engine.hpp"), cpp, "hpp");
+        assert_eq!(cd.imports, vec!["#include <string_view>"]);
+        assert_eq!(cd.types, vec!["class Engine"]);
+        assert_eq!(
+            cd.functions,
+            vec!["constexpr int run(std::string_view input) const"]
+        );
     }
 }

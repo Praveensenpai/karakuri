@@ -9,6 +9,7 @@ pub enum Stack {
     Generic,
     Rust,
     Python,
+    Cpp,
     Mobile,
     Shell,
     Optional,
@@ -20,6 +21,7 @@ impl Stack {
             Self::Generic => "generic",
             Self::Rust => "rust",
             Self::Python => "python",
+            Self::Cpp => "cpp",
             Self::Mobile => "mobile",
             Self::Shell => "shell",
             Self::Optional => "optional",
@@ -32,6 +34,7 @@ impl Stack {
             "generic" | "core" | "common" => Some(Self::Generic),
             "rust" | "rs" => Some(Self::Rust),
             "python" | "py" => Some(Self::Python),
+            "cpp" | "c++" | "cxx" | "cc" | "cmake" => Some(Self::Cpp),
             "mobile" | "kotlin" | "android" | "compose" => Some(Self::Mobile),
             "shell" | "bash" | "sh" => Some(Self::Shell),
             "optional" | "extra" => Some(Self::Optional),
@@ -119,6 +122,7 @@ impl SkillFilter {
                     Stack::Generic,
                     Stack::Rust,
                     Stack::Python,
+                    Stack::Cpp,
                     Stack::Mobile,
                     Stack::Shell,
                     Stack::Optional,
@@ -149,6 +153,8 @@ mod tests {
     fn parse_accepts_aliases_case_insensitively() {
         assert_eq!(Stack::parse("RS"), Some(Stack::Rust));
         assert_eq!(Stack::parse(" py "), Some(Stack::Python));
+        assert_eq!(Stack::parse("C++"), Some(Stack::Cpp));
+        assert_eq!(Stack::parse("cmake"), Some(Stack::Cpp));
         assert_eq!(Stack::parse("Kotlin"), Some(Stack::Mobile));
         assert_eq!(Stack::parse("bash"), Some(Stack::Shell));
         assert_eq!(Stack::parse("nonsense"), None);

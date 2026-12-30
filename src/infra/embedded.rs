@@ -69,6 +69,11 @@ pub const EMBEDDED_SKILLS: &[SkillAsset] = &[
         content: include_str!("../../skills/build-tooling/rust-style-python/SKILL.md"),
     },
     SkillAsset {
+        name: "cpp-clean-code",
+        stacks: &[Stack::Cpp],
+        content: include_str!("../../skills/build-tooling/cpp-clean-code/SKILL.md"),
+    },
+    SkillAsset {
         name: "compose-clean-code",
         stacks: &[Stack::Mobile],
         content: include_str!("../../skills/mobile-dev/compose-clean-code/SKILL.md"),

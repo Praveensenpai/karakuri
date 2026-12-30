@@ -20,12 +20,25 @@ mod tests {
     use crate::domain::Stack;
 
     #[test]
+    fn cpp_project_selects_cpp_skill_only() {
+        let detected = StackSet::from_stacks(&[Stack::Cpp]);
+        let selected = select_skills(&SkillFilter::Auto, &detected);
+        let names: Vec<_> = selected.iter().map(|s| s.name).collect();
+
+        assert!(names.contains(&"cpp-clean-code"));
+        assert!(!names.contains(&"rust-clean-code"));
+        assert!(!names.contains(&"python-clean-code"));
+        assert!(!names.contains(&"tayori"));
+    }
+
+    #[test]
     fn rust_project_excludes_python_and_mobile_skills() {
         let detected = StackSet::from_stacks(&[Stack::Rust]);
         let selected = select_skills(&SkillFilter::Auto, &detected);
         let names: Vec<_> = selected.iter().map(|s| s.name).collect();
 
         assert!(names.contains(&"rust-clean-code"));
+        assert!(!names.contains(&"cpp-clean-code"));
         assert!(!names.contains(&"python-clean-code"));
         assert!(!names.contains(&"compose-clean-code"));
         assert!(!names.contains(&"tayori"));

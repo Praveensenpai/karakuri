@@ -4,7 +4,7 @@
 Before planning, coding, or making any changes to this project, **always** run the following five steps in order. This ensures rules, skills, and the CODEBASE.md semantic index are current:
 
 1. **`karakuri update`**: Update the karakuri binary and embedded rules/skills.
-2. **`karakuri ensure .`**: Install or refresh the generic guardrails and stack-matching skills (Rust, Python, Mobile, Shell) for this project.
+2. **`karakuri ensure .`**: Install or refresh the generic guardrails and stack-matching skills (Rust, Python, C++, Mobile, Shell) for this project.
 3. **`karakuri install -g -r -y && karakuri install -p -r -y`**: Refresh global and local rule files (`AGENTS.md`, `GEMINI.md`, `.agents/rules/`) without pulling in optional skills.
 4. **`karakuri digest .`**: Generate/update the main `CODEBASE.md` semantic index (module listings, functions, types, build/test/lint commands).
 5. **`karakuri audit .`**: Audit the codebase against clean-code rules and documentation standards.
@@ -85,6 +85,11 @@ Before writing, modifying, or refactoring code in any specific language or frame
   - **Errors as Values**: Functions that can fail return typed `Result[T, E]`; never `None` or bare `Exception`.
   - **Boundary-Only Catches**: `try/except` lives solely in boundary functions and `main`; core logic never raises.
   - **Exit-Code Mapping**: `main` returns `0` ok, `1` runtime error, `2` usage/validation error, `130` interrupted.
+- **C++ Projects** (`skills/build-tooling/cpp-clean-code/`):
+  - **Hard Limits**: <400 lines/file (300 soft), <60 lines/fn (40 soft), max 4 parameters, max 3 nesting depth.
+  - **Zero Tolerance**: Modern C++20/23, no raw owning `new`/`delete`, no C-style casts, no `using namespace std;` in headers, zero warnings under `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`, no blind `NOLINT`/diagnostic suppressions, zero UB.
+  - **Efficiency Defaults**: RAII and Rule of Zero/Five, `std::unique_ptr` over `std::shared_ptr`, `std::string_view`/`std::span`, `reserve()`, contiguous containers on hot paths, `constexpr`/`consteval`, `[[nodiscard]]`, profile before micro-optimizing.
+  - **Build & CI Efficiency**: Target-based CMake 3.20+ with Ninja, `ccache`/`sccache`, `mold`/`lld` on Linux, `CMAKE_EXPORT_COMPILE_COMMANDS=ON`, Release optimization + LTO + strip, and CI `clang-format`/`clang-tidy`/ASan+UBSan(+TSan) checks.
 - **Jetpack Compose Projects** (`skills/mobile-dev/compose-clean-code/`):
   - **Hard Limits**: <400 lines/file (300 soft), <60 lines/composable (40 soft), max 5 parameters, max 3 nesting depth, max 6 modifier chain.
   - **Zero Tolerance**: Zero emojis in UI/layouts (strictly use Google Material theme icons, defaulting to Material icons if unspecified), no business logic/IO/coroutines in composition, modifier first-optional on root only, no ViewModel passing to children, immutable collections only, no `@Suppress` on Compose lints, stable lazy list keys.

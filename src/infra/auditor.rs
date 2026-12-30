@@ -49,7 +49,22 @@ fn should_skip_entry(entry: &DirEntry) -> bool {
 fn is_supported_code_file(path: &Path) -> bool {
     matches!(
         path.extension().and_then(|ext| ext.to_str()),
-        Some("rs" | "py" | "sh" | "kt" | "java" | "js" | "ts" | "qml")
+        Some(
+            "rs" | "py"
+                | "sh"
+                | "kt"
+                | "java"
+                | "js"
+                | "ts"
+                | "qml"
+                | "cpp"
+                | "cc"
+                | "cxx"
+                | "hpp"
+                | "hh"
+                | "hxx"
+                | "h"
+        )
     )
 }
 

@@ -112,7 +112,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn description (& self) -> & 'static str
   ```
 
-### `src/domain/stack.rs` (Role: domain, Lines: 197)
+### `src/domain/stack.rs` (Role: domain, Lines: 203)
 - **Responsibility**: Core domain logic in src/domain/stack.rs
 - **Imports**: use std :: fmt 
 - **Types & Enums**:
@@ -172,7 +172,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   pub enum KarakuriError
   ```
 
-### `src/infra/auditor.rs` (Role: infra, Lines: 124)
+### `src/infra/auditor.rs` (Role: infra, Lines: 139)
 - **Responsibility**: Core infra logic in src/infra/auditor.rs
 - **Imports**: use std :: fs , use std :: path :: Path , use std :: process :: Command , use walkdir :: { DirEntry , WalkDir } , use crate :: domain :: audit :: { AuditOptions , AuditReport , Violation , ViolationKind } , use crate :: error :: Result , use crate :: infra :: rust_analyzer :: RustAnalyzer 
 - **Public Functions & Signatures**:
@@ -180,7 +180,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn run_audit (opts : & AuditOptions) -> Result < AuditReport >
   ```
 
-### `src/infra/detector.rs` (Role: infra, Lines: 133)
+### `src/infra/detector.rs` (Role: infra, Lines: 160)
 - **Responsibility**: Core infra logic in src/infra/detector.rs
 - **Imports**: use std :: path :: Path , use crate :: domain :: { Stack , StackSet } 
 - **Public Functions & Signatures**:
@@ -188,9 +188,9 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn detect (dir : & Path) -> StackSet
   ```
 
-### `src/infra/digest_builder.rs` (Role: infra, Lines: 163)
+### `src/infra/digest_builder.rs` (Role: infra, Lines: 247)
 - **Responsibility**: Core infra logic in src/infra/digest_builder.rs
-- **Imports**: use std :: fs , use std :: path :: Path , use walkdir :: { DirEntry , WalkDir } , use crate :: domain :: digest :: { CodebaseDigest , ModuleDigest } , use crate :: error :: { KarakuriError , Result } , use crate :: infra :: polyglot_analyzer :: PolyglotAnalyzer , use crate :: infra :: rust_analyzer :: RustAnalyzer 
+- **Imports**: use std :: fs , use std :: path :: Path , use walkdir :: { DirEntry , WalkDir } , use crate :: domain :: digest :: { CodebaseDigest , ModuleDigest } , use crate :: domain :: Stack , use crate :: error :: { KarakuriError , Result } , use crate :: infra :: detector , use crate :: infra :: polyglot_analyzer :: PolyglotAnalyzer , use crate :: infra :: rust_analyzer :: RustAnalyzer 
 - **Types & Enums**:
   ```rust
   pub struct DigestBuilder
@@ -201,7 +201,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn write_to_file (dir : & Path , digest : & CodebaseDigest) -> Result < () >
   ```
 
-### `src/infra/embedded.rs` (Role: infra, Lines: 126)
+### `src/infra/embedded.rs` (Role: infra, Lines: 131)
 - **Responsibility**: Core infra logic in src/infra/embedded.rs
 - **Imports**: use crate :: domain :: Stack 
 - **Types & Enums**:
@@ -234,7 +234,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn install (scope : InstallationScope , target : InstallTarget , skills : & [& SkillAsset] ,) -> Result < Vec < InstalledRecord > >
   ```
 
-### `src/infra/polyglot_analyzer.rs` (Role: infra, Lines: 216)
+### `src/infra/polyglot_analyzer.rs` (Role: infra, Lines: 286)
 - **Responsibility**: Core infra logic in src/infra/polyglot_analyzer.rs
 - **Imports**: use std :: path :: Path , use crate :: domain :: digest :: ModuleDigest , use crate :: domain :: ModuleRole 
 - **Types & Enums**:
@@ -259,7 +259,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn extract_digest (path : & Path , content : & str) -> ModuleDigest
   ```
 
-### `src/infra/selector.rs` (Role: infra, Lines: 76)
+### `src/infra/selector.rs` (Role: infra, Lines: 89)
 - **Responsibility**: Core infra logic in src/infra/selector.rs
 - **Imports**: use crate :: domain :: { SkillFilter , StackSet } , use crate :: infra :: embedded :: { SkillAsset , EMBEDDED_SKILLS } 
 - **Public Functions & Signatures**:

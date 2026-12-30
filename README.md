@@ -71,9 +71,9 @@ karakuri digest .     # Refresh CODEBASE.md
 ```
 
 <details>
-<summary>Included skills (22)</summary>
+<summary>Included skills (23)</summary>
 
-`karakuri`, `systematic-code-verification`, `codebase-digest`, `aesthetic-readme-craft`, `git-release-craft`, `git-repo-craft`, `opendesignmd`, `unslop`, `rust-clean-code`, `python-clean-code`, `rust-style-python`, `compose-clean-code`, `android-app-testing`, `bash-clean-code`, `tayori`, `kuroko`, `telegram-bot`, `xerj`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`.
+`karakuri`, `systematic-code-verification`, `codebase-digest`, `aesthetic-readme-craft`, `git-release-craft`, `git-repo-craft`, `opendesignmd`, `unslop`, `rust-clean-code`, `python-clean-code`, `rust-style-python`, `cpp-clean-code`, `compose-clean-code`, `android-app-testing`, `bash-clean-code`, `tayori`, `kuroko`, `telegram-bot`, `xerj`, `cli-builder`, `frontend-design`, `web-design-guidelines`, `tui-design`.
 
 </details>
 
