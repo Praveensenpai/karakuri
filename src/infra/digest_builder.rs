@@ -47,29 +47,8 @@ fn detect_commands(dir: &Path) -> (String, String, String, String) {
             "cargo clippy --all-targets -- -D warnings && cargo fmt --check".to_string(),
         );
     }
-    if dir.join("CMakeLists.txt").exists() {
-        return (
-            "C++ (CMake)".to_string(),
-            "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build".to_string(),
-            "ctest --test-dir build --output-on-failure".to_string(),
-            "clang-tidy -p build src/**/*.cpp".to_string(),
-        );
-    }
-    if dir.join("meson.build").exists() {
-        return (
-            "C++ (Meson)".to_string(),
-            "meson setup build --buildtype=release && meson compile -C build".to_string(),
-            "meson test -C build --print-errorlogs".to_string(),
-            "clang-tidy -p build src/**/*.cpp".to_string(),
-        );
-    }
-    if dir.join("xmake.lua").exists() {
-        return (
-            "C++ (xmake)".to_string(),
-            "xmake build".to_string(),
-            "xmake test".to_string(),
-            "clang-tidy -p build src/**/*.cpp".to_string(),
-        );
+    if let Some(cpp) = detect_cpp_commands(dir) {
+        return cpp;
     }
     if dir.join("build.gradle.kts").exists()
         || dir.join("settings.gradle.kts").exists()
@@ -113,6 +92,34 @@ fn detect_commands(dir: &Path) -> (String, String, String, String) {
         "make test".to_string(),
         "shellcheck *.sh".to_string(),
     )
+}
+
+fn detect_cpp_commands(dir: &Path) -> Option<(String, String, String, String)> {
+    if dir.join("CMakeLists.txt").exists() {
+        return Some((
+            "C++ (CMake)".to_string(),
+            "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build".to_string(),
+            "ctest --test-dir build --output-on-failure".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        ));
+    }
+    if dir.join("meson.build").exists() {
+        return Some((
+            "C++ (Meson)".to_string(),
+            "meson setup build --buildtype=release && meson compile -C build".to_string(),
+            "meson test -C build --print-errorlogs".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        ));
+    }
+    if dir.join("xmake.lua").exists() {
+        return Some((
+            "C++ (xmake)".to_string(),
+            "xmake build".to_string(),
+            "xmake test".to_string(),
+            "clang-tidy -p build src/**/*.cpp".to_string(),
+        ));
+    }
+    None
 }
 
 fn infer_project_name(dir: &Path) -> String {
